@@ -25,6 +25,8 @@ export function quasarTrafficProxy({
   const inflight = new Map();
   const maxEntries = 192;
   const timeoutMs = 12_000;
+  let requestQueue = Promise.resolve();
+  let lastUpstreamRequestAt = 0;
 
   const sendJson = (res, status, payload) => {
     if (res.headersSent) return;
@@ -52,7 +54,7 @@ export function quasarTrafficProxy({
     while (cache.size > maxEntries) cache.delete(cache.keys().next().value);
   }
 
-  async function fetchTile(z, x, y) {
+  async function fetchUpstreamTile(z, x, y) {
     const key = String(process.env.QUASAR_API_KEY || '').trim();
     const url =
       `https://api.1traffic.ru/v2/tiles/jams/${z}/${x}/${y}.png?key=${encodeURIComponent(key)}`;
@@ -82,6 +84,28 @@ export function quasarTrafficProxy({
     );
     if (!bytes.byteLength) throw new Error('empty_tile');
     return { at: Date.now(), bytes: Buffer.from(bytes) };
+  }
+
+  // The public demo credential is limited to 1 request/second. Provider-issued
+  // keys may allow 50; an operator can raise the limit explicitly in .env.
+  function fetchTile(z, x, y) {
+    const run = requestQueue.then(async () => {
+      const configured = Number(process.env.QUASAR_REQUESTS_PER_SECOND || 1);
+      const requestsPerSecond = Number.isFinite(configured)
+        ? Math.max(1, Math.min(50, configured))
+        : 1;
+      const intervalMs = 1000 / requestsPerSecond;
+      const waitMs = Math.max(
+        0,
+        lastUpstreamRequestAt + intervalMs - Date.now(),
+      );
+      if (waitMs > 0)
+        await new Promise((resolve) => setTimeout(resolve, waitMs));
+      lastUpstreamRequestAt = Date.now();
+      return fetchUpstreamTile(z, x, y);
+    });
+    requestQueue = run.catch(() => {});
+    return run;
   }
 
   const install = (server) => {
