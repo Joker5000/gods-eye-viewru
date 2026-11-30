@@ -7,7 +7,7 @@ export { LOCALES };
 /** Durable preference key. Matches the repo convention gev:<name>:v1. */
 export const LOCALE_STORAGE_KEY = 'gev:locale:v1';
 
-/** Source language and fallback. */
+/** Default and fallback locale for this Russian-first fork. */
 export const DEFAULT_LOCALE = 'ru';
 
 /** Each locale named in its own language, for the selector. */
