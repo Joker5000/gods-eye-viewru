@@ -123,7 +123,7 @@ export function quasarTrafficProxy({
 
   const install = (server) => {
     server.middlewares.use('/api/quasar-traffic', async (req, res) => {
-      if (admitSameSiteKeyless(req, res)) return;
+      if (admitSameSite(req, res)) return;
       if (req.method !== 'GET') {
         sendJson(res, 405, { error: 'method_not_allowed' });
         return;
