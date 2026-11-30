@@ -427,6 +427,11 @@ export function createControls({ state: layerState, parts, source }) {
         coveragePct: flowCoveragePct,
         statusUnavailable: layerState._flowStatusUnavailable,
         roadSource: layerState._roadSource,
+        flowProvider:
+          layerState._flowProvider ||
+          (layerState._russiaTrafficAvailable && !layerState._tomtomFlowAvailable
+            ? 'Quasar'
+            : 'TomTom'),
       });
       return {
         count: layerState._count,
