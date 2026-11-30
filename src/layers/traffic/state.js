@@ -265,6 +265,7 @@ export function createState({ source }) {
   layerState._russiaTrafficAvailable = false;
   layerState._russiaTrafficStatusUnavailable = false;
   layerState._quasarFlowRefreshTimer = null;
+  layerState._quasarFlowRefreshAbort = null;
   layerState._russiaTrafficLayer = null;
   layerState._showRussiaTraffic = true;
 
