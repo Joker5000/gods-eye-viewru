@@ -158,10 +158,8 @@ export function quasarTrafficLevels(liveMatrix, baselineMatrix, count) {
  */
 export function quasarFlowSegments(sampled, matrices) {
   if (!Array.isArray(sampled) || sampled.length === 0) return [];
-  const levels = quasarTrafficLevels(
-    { sources_to_targets: [matrices?.live || []] },
-    { sources_to_targets: [matrices?.baseline || []] },
-    sampled.length,
+  const levels = sampled.map((_, index) =>
+    quasarTrafficLevel(matrices?.live?.[index], matrices?.baseline?.[index]),
   );
   return sampled.flatMap((segment, index) => {
     const level = levels[index];
