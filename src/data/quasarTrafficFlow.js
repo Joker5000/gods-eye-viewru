@@ -146,3 +146,36 @@ export function quasarTrafficLevels(liveMatrix, baselineMatrix, count) {
     ),
   );
 }
+
+
+/**
+ * Turn sampled OSM road segments and the paired Quasar matrices into flow
+ * polylines understood by the existing road matcher.
+ *
+ * @param {Array<{roadKey:string,start:{lat:number,lon:number},end:{lat:number,lon:number}}>} sampled
+ * @param {{live:Array,baseline:Array}} matrices
+ * @returns {Array<{roadKey:string,coords:number[][],trafficLevel:number,closure:boolean,coverage:string}>}
+ */
+export function quasarFlowSegments(sampled, matrices) {
+  if (!Array.isArray(sampled) || sampled.length === 0) return [];
+  const levels = quasarTrafficLevels(
+    { sources_to_targets: [matrices?.live || []] },
+    { sources_to_targets: [matrices?.baseline || []] },
+    sampled.length,
+  );
+  return sampled.flatMap((segment, index) => {
+    const level = levels[index];
+    if (!Number.isFinite(level)) return [];
+    return [{
+      roadKey: segment.roadKey,
+      coords: [
+        [segment.start.lon, segment.start.lat],
+        [segment.end.lon, segment.end.lat],
+      ],
+      trafficLevel: level,
+      closure: false,
+      coverage: 'one_side',
+      roadType: 'Major road',
+    }];
+  });
+}
