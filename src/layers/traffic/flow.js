@@ -599,9 +599,12 @@ export function createFlow({ state: layerState, services, parts, source }) {
     if (typeof source.getRussiaTrafficStatus !== 'function')
       return Promise.resolve({ hasKey: false });
     const signal = AbortSignal.timeout(6000);
+    const generation = ++layerState._russiaTrafficGeneration;
     layerState._russiaTrafficStatusPromise = source
       .getRussiaTrafficStatus({ signal })
       .then((status) => {
+        if (generation !== layerState._russiaTrafficGeneration)
+          return { hasKey: false };
         layerState._russiaTrafficAvailable = status?.hasKey === true;
         layerState._russiaTrafficStatusUnavailable = false;
         if (!layerState._russiaTrafficAvailable) return status;
@@ -621,6 +624,8 @@ export function createFlow({ state: layerState, services, parts, source }) {
         return status;
       })
       .catch((error) => {
+        if (generation !== layerState._russiaTrafficGeneration)
+          return { hasKey: false };
         if (error?.name === 'AbortError') return { hasKey: false };
         layerState._russiaTrafficStatusUnavailable = true;
         console.warn(
@@ -650,6 +655,7 @@ export function createFlow({ state: layerState, services, parts, source }) {
   }
 
   function destroyRussiaTrafficOverlay() {
+    layerState._russiaTrafficGeneration++;
     const removed = removeRussiaTrafficOverlay(layerState._russiaTrafficLayer);
     layerState._russiaTrafficLayer = null;
     layerState._russiaTrafficStatusPromise = null;
