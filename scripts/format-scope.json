@@ -577,6 +577,7 @@
   "server/providers/quasarTraffic.test.mjs",
   "server/providers/quasarTraffic.js",
   "src/layers/traffic/russiaTraffic.js",
+  "src/layers/traffic/russiaTraffic.test.mjs",
   "src/layers/traffic/lifecycle.js",
   "src/layers/traffic/viewport.js",
   "src/layers/traffic/controls.js",
