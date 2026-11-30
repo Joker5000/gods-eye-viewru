@@ -1,5 +1,7 @@
-import { readResponseBytesCapped } from './common/http.js';
-import { readResponseTextCapped } from './common/http.js';
+import {
+  readResponseBytesCapped,
+  readResponseTextCapped,
+} from './common/http.js';
 import { admitSameSite } from './common/same-site.js';
 
 export const QUASAR_TRAFFIC_TILE_TTL_MS = 5 * 60_000;
@@ -204,7 +206,7 @@ export function quasarTrafficProxy({
         throw new Error(`upstream_http_${response.status}`);
       }
       const type = response.headers?.get?.('content-type') || '';
-      if (!/^(application\/json|text\/javascript)(?:\s*;|$)/i.test(type)) {
+      if (!/^(application\/json|application\/javascript|text\/javascript|text\/plain)(?:\s*;|$)/i.test(type)) {
         await response.body?.cancel?.().catch(() => {});
         throw new Error('unexpected_content_type');
       }
