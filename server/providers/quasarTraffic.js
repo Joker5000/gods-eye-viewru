@@ -1,9 +1,13 @@
 import { readResponseBytesCapped } from './common/http.js';
+import { readCappedResponseText } from './common/http.js';
 import { admitSameSite } from './common/same-site.js';
 
 export const QUASAR_TRAFFIC_TILE_TTL_MS = 5 * 60_000;
 export const QUASAR_TRAFFIC_MAX_TILE_BYTES = 1024 * 1024;
 export const QUASAR_TRAFFIC_MAX_CACHE_BYTES = 24 * 1024 * 1024;
+export const QUASAR_FLOW_MAX_SEGMENTS = 25;
+export const QUASAR_FLOW_MAX_BODY_BYTES = 32 * 1024;
+export const QUASAR_FLOW_MAX_RESPONSE_BYTES = 256 * 1024;
 
 function validTile(z, x, y) {
   if (![z, x, y].every(Number.isInteger) || z < 0 || z > 17) return false;
@@ -11,13 +15,66 @@ function validTile(z, x, y) {
   return x >= 0 && y >= 0 && x < edge && y < edge;
 }
 
+function validCoordinate(point) {
+  return (
+    point &&
+    Number.isFinite(point.lat) &&
+    Number.isFinite(point.lon) &&
+    point.lat >= -89 &&
+    point.lat <= 89 &&
+    point.lon >= -180 &&
+    point.lon <= 180
+  );
+}
+
+function validateFlowSegments(value) {
+  if (
+    !value ||
+    !Array.isArray(value.segments) ||
+    value.segments.length < 1 ||
+    value.segments.length > QUASAR_FLOW_MAX_SEGMENTS
+  )
+    return null;
+  const segments = [];
+  for (const segment of value.segments) {
+    if (!validCoordinate(segment?.start) || !validCoordinate(segment?.end))
+      return null;
+    segments.push({
+      start: { lat: segment.start.lat, lon: segment.start.lon },
+      end: { lat: segment.end.lat, lon: segment.end.lon },
+    });
+  }
+  return segments;
+}
+
+async function readRequestJson(req) {
+  const declared = Number(req.headers?.['content-length']);
+  if (Number.isFinite(declared) && declared > QUASAR_FLOW_MAX_BODY_BYTES)
+    return { tooLarge: true, value: null };
+  let total = 0;
+  const chunks = [];
+  for await (const chunk of req) {
+    const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    total += bytes.byteLength;
+    if (total > QUASAR_FLOW_MAX_BODY_BYTES)
+      return { tooLarge: true, value: null };
+    chunks.push(bytes);
+  }
+  try {
+    return {
+      tooLarge: false,
+      value: JSON.parse(Buffer.concat(chunks).toString('utf8')),
+    };
+  } catch {
+    return { tooLarge: false, value: null };
+  }
+}
+
 /**
- * Quasar (1Traffic) Russia congestion raster-tile proxy.
+ * Quasar (1Traffic) Russia congestion proxy.
  *
- * The provider refreshes congestion tiles every five minutes. Its API key is
- * kept server-side; the browser only requests same-origin PNG tiles.
- * Demo credentials are intended for development (1 request/second); obtain
- * a provider-issued key for normal use.
+ * The API key remains server-side. Both raster tiles and matrix requests share
+ * one upstream queue so the configured provider RPS limit is respected.
  */
 export function quasarTrafficProxy({
   fetchImpl = (...args) => globalThis.fetch(...args),
@@ -67,6 +124,26 @@ export function quasarTrafficProxy({
     }
   }
 
+  async function runUpstream(task) {
+    const run = requestQueue.then(async () => {
+      const configured = Number(process.env.QUASAR_REQUESTS_PER_SECOND || 1);
+      const requestsPerSecond = Number.isFinite(configured)
+        ? Math.max(1, Math.min(50, configured))
+        : 1;
+      const intervalMs = 1000 / requestsPerSecond;
+      const waitMs = Math.max(
+        0,
+        lastUpstreamRequestAt + intervalMs - Date.now(),
+      );
+      if (waitMs > 0)
+        await new Promise((resolve) => setTimeout(resolve, waitMs));
+      lastUpstreamRequestAt = Date.now();
+      return task();
+    });
+    requestQueue = run.catch(() => {});
+    return run;
+  }
+
   async function fetchUpstreamTile(z, x, y) {
     const key = String(process.env.QUASAR_API_KEY || '').trim();
     const url =
@@ -99,41 +176,130 @@ export function quasarTrafficProxy({
     return { at: Date.now(), bytes: Buffer.from(bytes) };
   }
 
-  // The public demo credential is limited to 1 request/second. Provider-issued
-  // keys may allow 50; an operator can raise the limit explicitly in .env.
   function fetchTile(z, x, y) {
-    const run = requestQueue.then(async () => {
-      const configured = Number(process.env.QUASAR_REQUESTS_PER_SECOND || 1);
-      const requestsPerSecond = Number.isFinite(configured)
-        ? Math.max(1, Math.min(50, configured))
-        : 1;
-      const intervalMs = 1000 / requestsPerSecond;
-      const waitMs = Math.max(
-        0,
-        lastUpstreamRequestAt + intervalMs - Date.now(),
+    return runUpstream(() => fetchUpstreamTile(z, x, y));
+  }
+
+  async function fetchMatrix(segments, traffic) {
+    const key = String(process.env.QUASAR_API_KEY || '').trim();
+    const url = `https://api.1traffic.ru/v2/matrix?key=${encodeURIComponent(key)}&traffic=${traffic ? '1' : '0'}`;
+    return runUpstream(async () => {
+      const signal = AbortSignal.timeout(timeoutMs);
+      const response = await fetchImpl(url, {
+        method: 'POST',
+        redirect: 'manual',
+        signal,
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          sources: segments.map(({ start }) => start),
+          targets: segments.map(({ end }) => end),
+        }),
+      });
+      if (response.status >= 300 && response.status < 400) {
+        await response.body?.cancel?.().catch(() => {});
+        throw new Error('redirect_refused');
+      }
+      if (!response.ok) {
+        await response.body?.cancel?.().catch(() => {});
+        throw new Error(`upstream_http_${response.status}`);
+      }
+      const type = response.headers?.get?.('content-type') || '';
+      if (!/^(application\/json|text\/javascript)(?:\s*;|$)/i.test(type)) {
+        await response.body?.cancel?.().catch(() => {});
+        throw new Error('unexpected_content_type');
+      }
+      const { tooLarge, text } = await readCappedResponseText(
+        response,
+        QUASAR_FLOW_MAX_RESPONSE_BYTES,
       );
-      if (waitMs > 0)
-        await new Promise((resolve) => setTimeout(resolve, waitMs));
-      lastUpstreamRequestAt = Date.now();
-      return fetchUpstreamTile(z, x, y);
+      if (tooLarge) throw new Error('response_too_large');
+      let payload;
+      try {
+        payload = JSON.parse(text);
+      } catch {
+        throw new Error('invalid_json');
+      }
+      const rows = payload?.sources_to_targets;
+      if (!Array.isArray(rows) || rows.length !== segments.length)
+        throw new Error('invalid_matrix');
+      return rows.map((row, index) => {
+        const cell = Array.isArray(row) ? row[index] : null;
+        if (
+          !cell ||
+          !Number.isFinite(Number(cell.distance)) ||
+          !Number.isFinite(Number(cell.time)) ||
+          Number(cell.distance) <= 0 ||
+          Number(cell.time) <= 0
+        )
+          return null;
+        return {
+          distance: Number(cell.distance),
+          time: Number(cell.time),
+          from_index: index,
+          to_index: index,
+        };
+      });
     });
-    requestQueue = run.catch(() => {});
-    return run;
+  }
+
+  async function fetchFlow(segments) {
+    // The provider matrix contract allows at most 50 points in total. Each
+    // sampled road contributes one source and one target, hence 25 roads.
+    const [live, baseline] = await Promise.all([
+      fetchMatrix(segments, true),
+      fetchMatrix(segments, false),
+    ]);
+    return { live, baseline, fetchedAt: Date.now() };
   }
 
   const install = (server) => {
     server.middlewares.use('/api/quasar-traffic', async (req, res) => {
       if (admitSameSite(req, res)) return;
-      if (req.method !== 'GET') {
-        sendJson(res, 405, { error: 'method_not_allowed' });
-        return;
-      }
       const path = String(req.url || '').split('?')[0];
       if (path === '/status') {
+        if (req.method !== 'GET') {
+          sendJson(res, 405, { error: 'method_not_allowed' });
+          return;
+        }
         sendJson(res, 200, {
           hasKey: Boolean(String(process.env.QUASAR_API_KEY || '').trim()),
           refreshIntervalMs: QUASAR_TRAFFIC_TILE_TTL_MS,
+          flowAvailable: true,
         });
+        return;
+      }
+      if (path === '/flow') {
+        if (req.method !== 'POST') {
+          sendJson(res, 405, { error: 'method_not_allowed' });
+          return;
+        }
+        if (!String(process.env.QUASAR_API_KEY || '').trim()) {
+          sendJson(res, 503, { error: 'no_key' });
+          return;
+        }
+        const parsed = await readRequestJson(req);
+        if (parsed.tooLarge) {
+          sendJson(res, 413, { error: 'request_too_large' });
+          return;
+        }
+        const segments = validateFlowSegments(parsed.value);
+        if (!segments) {
+          sendJson(res, 400, { error: 'invalid_segments' });
+          return;
+        }
+        try {
+          const result = await fetchFlow(segments);
+          sendJson(res, 200, result);
+        } catch (error) {
+          console.warn(
+            `[quasar-traffic] matrix request failed (${error?.message || error})`,
+          );
+          sendJson(res, 502, { error: 'upstream_unavailable' });
+        }
+        return;
+      }
+      if (req.method !== 'GET') {
+        sendJson(res, 405, { error: 'method_not_allowed' });
         return;
       }
       const match = path.match(/^\/jams\/(\d+)\/(\d+)\/(\d+)\.png$/);
@@ -153,32 +319,32 @@ export function quasarTrafficProxy({
         return;
       }
 
-      const key = `${z}/${x}/${y}`;
+      const cacheKey = `${z}/${x}/${y}`;
       const now = Date.now();
-      const cached = cache.get(key);
+      const cached = cache.get(cacheKey);
       if (cached && now - cached.at < QUASAR_TRAFFIC_TILE_TTL_MS) {
-        cacheSet(key, cached);
+        cacheSet(cacheKey, cached);
         sendTile(res, cached, 'HIT');
         return;
       }
-      if (!inflight.has(key)) {
+      if (!inflight.has(cacheKey)) {
         inflight.set(
-          key,
+          cacheKey,
           fetchTile(z, x, y)
             .then((entry) => {
-              cacheSet(key, entry);
+              cacheSet(cacheKey, entry);
               return entry;
             })
             .catch((error) => {
               console.warn(
-                `[quasar-traffic] ${key} refresh failed (${error?.message || error})`,
+                `[quasar-traffic] ${cacheKey} refresh failed (${error?.message || error})`,
               );
               return null;
             })
-            .finally(() => inflight.delete(key)),
+            .finally(() => inflight.delete(cacheKey)),
         );
       }
-      const fresh = await inflight.get(key);
+      const fresh = await inflight.get(cacheKey);
       if (fresh) sendTile(res, fresh, 'MISS');
       else if (cached) sendTile(res, cached, 'STALE-ERROR');
       else sendJson(res, 502, { error: 'upstream_unavailable' });
