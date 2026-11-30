@@ -3,6 +3,7 @@ import { admitSameSite } from './common/same-site.js';
 
 export const QUASAR_TRAFFIC_TILE_TTL_MS = 5 * 60_000;
 export const QUASAR_TRAFFIC_MAX_TILE_BYTES = 1024 * 1024;
+export const QUASAR_TRAFFIC_MAX_CACHE_BYTES = 24 * 1024 * 1024;
 
 function validTile(z, x, y) {
   if (![z, x, y].every(Number.isInteger) || z < 0 || z > 17) return false;
@@ -24,6 +25,7 @@ export function quasarTrafficProxy({
   const cache = new Map();
   const inflight = new Map();
   const maxEntries = 192;
+  let cacheBytes = 0;
   const timeoutMs = 12_000;
   let requestQueue = Promise.resolve();
   let lastUpstreamRequestAt = 0;
@@ -49,9 +51,20 @@ export function quasarTrafficProxy({
   };
 
   function cacheSet(key, entry) {
+    const previous = cache.get(key);
+    if (previous) cacheBytes -= previous.bytes.byteLength;
     cache.delete(key);
     cache.set(key, entry);
-    while (cache.size > maxEntries) cache.delete(cache.keys().next().value);
+    cacheBytes += entry.bytes.byteLength;
+    while (
+      cache.size > maxEntries ||
+      cacheBytes > QUASAR_TRAFFIC_MAX_CACHE_BYTES
+    ) {
+      const oldest = cache.keys().next().value;
+      const removed = cache.get(oldest);
+      cache.delete(oldest);
+      cacheBytes -= removed?.bytes?.byteLength || 0;
+    }
   }
 
   async function fetchUpstreamTile(z, x, y) {
