@@ -64,13 +64,13 @@ test('the page starts in ?lang=, else the stored choice, with lang and dir set',
   assert.deepEqual(doc.documentElement, { lang: 'de', dir: 'ltr' });
 });
 
-test('a fresh visit defaults to Russian when no browser language is supported', async () => {
+test('a fresh visit defaults to Russian regardless of browser language', async () => {
   const doc = page();
   assert.equal(
     await startPageLocale(doc, {
       location: { search: '' },
       storage: memoryStorage(),
-      languages: ['xx-YY'],
+      languages: ['en-US'],
     }),
     'ru',
   );
