@@ -462,6 +462,12 @@ export function createControls({ state: layerState, parts, source }) {
         detailLimited: Boolean(layerState._detailLimited),
         flowCoveragePct,
         tilesFetched: getFlowSessionStats().tilesFetched,
+        russiaTrafficAvailable: Boolean(layerState._russiaTrafficAvailable),
+        russiaTrafficVisible: Boolean(
+          layerState._russiaTrafficAvailable &&
+          layerState._showRussiaTraffic &&
+          layerState._enabled,
+        ),
         ...(TRAFFIC_TIMING_ENABLED
           ? { trafficTiming: parts.timing.getTrafficTimingDiagnostics() }
           : {}),
