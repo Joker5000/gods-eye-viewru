@@ -269,7 +269,6 @@ export function quasarTrafficProxy({
         sendJson(res, 200, {
           hasKey: Boolean(String(process.env.QUASAR_API_KEY || '').trim()),
           refreshIntervalMs: QUASAR_TRAFFIC_TILE_TTL_MS,
-          flowAvailable: true,
         });
         return;
       }
