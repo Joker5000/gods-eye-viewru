@@ -47,11 +47,21 @@ test('hosted account limits and service failures name their own reason', () => {
   assert.equal(failure(429, 'budget'), 'TomTom daily budget reached');
   assert.equal(failure(503, 'no_key'), 'TomTom key unavailable');
   assert.equal(
-    deriveTrafficFlowError(Object.assign(new Error('Quasar unavailable'), { status: 502, code: 'QUASAR_UPSTREAM_UNAVAILABLE' })),
+    deriveTrafficFlowError(
+      Object.assign(new Error('Quasar unavailable'), {
+        status: 502,
+        code: 'QUASAR_UPSTREAM_UNAVAILABLE',
+      }),
+    ),
     'Quasar traffic service unavailable',
   );
   assert.equal(
-    deriveTrafficFlowError(Object.assign(new Error('Quasar key missing'), { status: 503, code: 'QUASAR_NO_KEY' })),
+    deriveTrafficFlowError(
+      Object.assign(new Error('Quasar key missing'), {
+        status: 503,
+        code: 'QUASAR_NO_KEY',
+      }),
+    ),
     'Quasar API key unavailable',
   );
   assert.equal(failure(503, null), 'TomTom key unavailable');
