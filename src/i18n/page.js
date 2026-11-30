@@ -52,7 +52,7 @@ export {
 export const START_LOCALE_TIMEOUT_MS = 4000;
 
 /**
- * Start the page in its language: `?lang=`, then the stored choice, then the
+ * Start the page in its language: `?lang=`, then the stored choice, then
  * Russian. Await it before any view renders, so
  * every lookup and `<html lang>`/`<html dir>` agree from the first frame: it
  * loads that language's catalog, then applies it and translates the page's
