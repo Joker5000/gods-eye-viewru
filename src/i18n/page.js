@@ -48,16 +48,16 @@ export {
   translateKnown,
 } from './index.js';
 
-/** How long the page waits for its language's catalog before English. */
+/** How long the page waits for its language's catalog before Russian. */
 export const START_LOCALE_TIMEOUT_MS = 4000;
 
 /**
  * Start the page in its language: `?lang=`, then the stored choice, then the
- * browser's languages, then English. Await it before any view renders, so
+ * Russian. Await it before any view renders, so
  * every lookup and `<html lang>`/`<html dir>` agree from the first frame: it
  * loads that language's catalog, then applies it and translates the page's
  * static `data-i18n` markup (a loading screen). A catalog that fails to load,
- * or has not loaded within `timeoutMs`, leaves the page in English. Markup
+ * or has not loaded within `timeoutMs`, leaves the page in Russian. Markup
  * waiting under `<html data-locale-pending>` (hidden by the page's
  * stylesheet) shows once the language applies.
  * @param {Document} [doc]
