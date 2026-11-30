@@ -156,8 +156,8 @@ export function quasarTrafficLevels(liveMatrix, baselineMatrix, count) {
 
 
 /**
- * Turn sampled OSM road segments and the paired Quasar matrices into flow
- * polylines understood by the existing road matcher.
+ * Turn sampled OSM road segments and paired Quasar matrix cells into
+ * direct road-key matches for the animated traffic layer.
  *
  * @param {Array<{roadKey:string,start:{lat:number,lon:number},end:{lat:number,lon:number}}>} sampled
  * @param {{live:Array,baseline:Array}} matrices
