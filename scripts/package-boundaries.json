@@ -3854,6 +3854,7 @@
       "src/data/trafficBounds.js",
       "src/geoDistance.js",
       "src/data/trafficFlowStyle.js",
+      "src/data/quasarTrafficFlow.js",
       "src/data/trafficPresetStyle.js",
       "src/data/trafficQueue.js",
       "src/layers/traffic/animation.js",
