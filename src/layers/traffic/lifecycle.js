@@ -5,6 +5,7 @@ import { cameraOf, drawOf, frameOf } from '../../render/rendererOf.js';
 
 /** Numbers each layer instance's draw sets apart. */
 let instances = 0;
+const QUASAR_FLOW_REFRESH_MS = 5 * 60 * 1000;
 
 export function createLifecycle({ state: layerState, parts, source }) {
   const { resetFlowTileCache } = source;
@@ -111,6 +112,11 @@ export function createLifecycle({ state: layerState, parts, source }) {
 
       // Enabling is explicit intent, not a camera gesture that needs settling.
       parts.viewport.onCameraChanged({ immediate: true });
+      clearInterval(layerState._quasarFlowRefreshTimer);
+      layerState._quasarFlowRefreshTimer = setInterval(() => {
+        if (layerState._enabled && layerState._russiaTrafficAvailable)
+          void parts.flow.refreshRussiaTrafficFlow();
+      }, QUASAR_FLOW_REFRESH_MS);
 
       // Boot-order guard (field-test round 1: layer sat empty until the user
       // moved): when the persisted layer state re-enables traffic during the
@@ -148,6 +154,8 @@ export function createLifecycle({ state: layerState, parts, source }) {
       clearTimeout(layerState._fetchTimeout);
       clearInterval(layerState._enableKickTimer);
       layerState._enableKickTimer = null;
+      clearInterval(layerState._quasarFlowRefreshTimer);
+      layerState._quasarFlowRefreshTimer = null;
       clearTimeout(layerState._retryTimer);
       layerState._retryTimer = null;
       layerState._retryDelayMs = 1500;
