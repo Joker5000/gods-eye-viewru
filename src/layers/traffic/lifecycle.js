@@ -68,6 +68,8 @@ export function createLifecycle({ state: layerState, parts, source }) {
     enable(viewer) {
       if (layerState._enabled) return;
       layerState._enabled = true;
+      void parts.flow.initializeRussiaTrafficOverlay(viewer);
+      parts.flow.syncRussiaTrafficVisibility();
       layerState._surfaceFrameRemover = observeTrafficSurface(viewer);
       // OpenFreeMap metadata, unless only TomTom roads can be drawn.
       if (
@@ -141,6 +143,7 @@ export function createLifecycle({ state: layerState, parts, source }) {
      */
     disable(viewer) {
       layerState._enabled = false;
+      parts.flow.syncRussiaTrafficVisibility();
       parts.animation.syncRenderDemand();
       clearTimeout(layerState._fetchTimeout);
       clearInterval(layerState._enableKickTimer);
@@ -192,6 +195,7 @@ export function createLifecycle({ state: layerState, parts, source }) {
      */
     destroy(viewer) {
       this.disable(viewer);
+      parts.flow.destroyRussiaTrafficOverlay();
       parts.rendering.removeHeatLines();
       layerState._dotSet?.dispose();
       layerState._dotSet = null;
