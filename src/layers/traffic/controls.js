@@ -137,6 +137,13 @@ export function createControls({ state: layerState, parts, source }) {
         if (layerState._viewer)
           findFrame(layerState._viewer)?.requestRender?.('traffic');
       }
+      if (
+        typeof params.russiaTraffic === 'boolean' &&
+        params.russiaTraffic !== layerState._showRussiaTraffic
+      ) {
+        layerState._showRussiaTraffic = params.russiaTraffic;
+        parts.flow.setRussiaTrafficVisible(params.russiaTraffic);
+      }
       if (typeof params.densityScale === 'number') {
         layerState._densityScale = Math.max(
           0.2,
@@ -203,6 +210,7 @@ export function createControls({ state: layerState, parts, source }) {
         dots: layerState._showDots,
         densityScale: layerState._densityScale,
         speedScale: layerState._speedScale,
+        russiaTraffic: layerState._showRussiaTraffic,
         uncoveredRoads: layerState._uncoveredMode,
         jamViz: layerState._jamViz,
         presetDots: layerState._presetDots,
@@ -263,6 +271,17 @@ export function createControls({ state: layerState, parts, source }) {
               }))
             : []),
           ...toggles,
+          ...(layerState._russiaTrafficAvailable
+            ? [
+                {
+                  id: 'russia-traffic',
+                  label: t('RU traffic'),
+                  title: t('Russian congestion overlay, updated every five minutes'),
+                  active: layerState._showRussiaTraffic,
+                  params: { russiaTraffic: !layerState._showRussiaTraffic },
+                },
+              ]
+            : []),
         ],
       };
     },
