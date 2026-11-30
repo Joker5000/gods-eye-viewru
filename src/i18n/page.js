@@ -61,8 +61,7 @@ export const START_LOCALE_TIMEOUT_MS = 4000;
  * waiting under `<html data-locale-pending>` (hidden by the page's
  * stylesheet) shows once the language applies.
  * @param {Document} [doc]
- * @param {Parameters<typeof resolveLocale>[0]} [inputs] Location, storage
- *   and languages, for tests.
+ * @param {Parameters<typeof resolveLocale>[0]} [inputs] Location and storage for tests.
  * @param {{timeoutMs?: number}} [options]
  * @returns {Promise<string>} The active locale.
  */
