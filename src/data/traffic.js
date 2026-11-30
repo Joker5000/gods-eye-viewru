@@ -13,8 +13,8 @@ const sourceSlot = createSourceSlot(
   {
     getFlowSessionStats: () => ({ tilesFetched: 0 }),
     resetFlowTileCache: () => {},
-    // Russia's aggregate congestion raster is a separate optional provider.
-    // Its API key stays in the local server; the browser only asks for status.
+    // Quasar's raster and matrix feeds are optional. The API key stays on
+    // the local server; the browser only submits bounded road samples.
     getRussiaTrafficFlow: async (roads, { signal } = {}) => {
       const sampled = sampleQuasarTrafficSegments(roads);
       if (!sampled.length) return [];
@@ -28,7 +28,9 @@ const sourceSlot = createSourceSlot(
       });
       const body = await response.json().catch(() => ({}));
       if (!response.ok) {
-        const error = new Error(body?.error || `Quasar flow HTTP ${response.status}`);
+        const error = new Error(
+          body?.error || `Quasar flow HTTP ${response.status}`,
+        );
         error.status = response.status;
         error.code =
           body?.error === 'upstream_unavailable'
