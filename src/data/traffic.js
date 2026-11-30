@@ -9,6 +9,15 @@ const sourceSlot = createSourceSlot(
   {
     getFlowSessionStats: () => ({ tilesFetched: 0 }),
     resetFlowTileCache: () => {},
+    // Russia's aggregate congestion raster is a separate optional provider.
+    // Its API key stays in the local server; the browser only asks for status.
+    getRussiaTrafficStatus: async ({ signal } = {}) => {
+      const response = await fetch('/api/quasar-traffic/status', { signal });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok)
+        throw new Error(body?.error || `Quasar status HTTP ${response.status}`);
+      return body;
+    },
     // The layer reads stale cached tiles through this; a source without it
     // answers with fresh segments only.
     fetchFlowDetail: async (...args) => ({
