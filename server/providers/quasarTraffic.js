@@ -1,5 +1,5 @@
 import { readResponseBytesCapped } from './common/http.js';
-import { admitSameSiteKeyless } from './common/same-site.js';
+import { admitSameSite } from './common/same-site.js';
 
 export const QUASAR_TRAFFIC_TILE_TTL_MS = 5 * 60_000;
 export const QUASAR_TRAFFIC_MAX_TILE_BYTES = 1024 * 1024;
