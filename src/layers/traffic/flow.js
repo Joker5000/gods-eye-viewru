@@ -84,28 +84,38 @@ export function createFlow({ state: layerState, services, parts, source }) {
       layerState._flowStatusSignal = signal;
       layerState._flowStatusPromise = source
         .getStatus({ signal })
-        .then((status) => {
+        .then(async (status) => {
+          // The optional Quasar status probe is started by lifecycle.enable()
+          // before the first viewport load. Wait for it so Quasar-only installs
+          // enter live-flow mode even when no TomTom key is configured.
+          await layerState._russiaTrafficStatusPromise?.catch(() => {});
           if (layerState._flowStatusSignal === signal)
             layerState._flowStatusSignal = null;
-          layerState._liveMode = Boolean(status?.hasKey);
+          layerState._tomtomFlowAvailable = Boolean(status?.hasKey);
+          layerState._liveMode =
+            layerState._tomtomFlowAvailable || layerState._russiaTrafficAvailable;
           layerState._flowStatusUnavailable = false;
           layerState._flowStatusKnown = true;
-          if (layerState._liveMode) {
+          if (layerState._tomtomFlowAvailable) {
             console.log('[Data:Traffic] TomTom key present — live flow mode');
             registerDynamicCredit(layerState._viewer, TOMTOM_CREDIT);
           }
+          if (layerState._russiaTrafficAvailable)
+            console.log('[Data:Traffic] Quasar key present — Russian live congestion flow');
         })
-        .catch((e) => {
+        .catch(async (e) => {
           if (e?.name === 'AbortError') throw e;
+          await layerState._russiaTrafficStatusPromise?.catch(() => {});
           if (layerState._flowStatusSignal === signal)
             layerState._flowStatusSignal = null;
-          // Simulating because we could not ask, which is NOT the same as
-          // "server says no key" — getStats() distinguishes the two.
-          layerState._liveMode = false;
-          layerState._flowStatusUnavailable = true;
+          layerState._tomtomFlowAvailable = false;
+          layerState._liveMode = Boolean(layerState._russiaTrafficAvailable);
+          // A working Quasar feed is sufficient for live Russian traffic even
+          // if the unrelated TomTom status endpoint is unavailable.
+          layerState._flowStatusUnavailable = !layerState._liveMode;
           layerState._flowStatusKnown = true;
           console.warn(
-            '[Data:Traffic] TomTom status unreachable — simulated traffic:',
+            '[Data:Traffic] TomTom status unreachable:',
             e?.message || e,
           );
         });
@@ -155,6 +165,51 @@ export function createFlow({ state: layerState, services, parts, source }) {
       if (!Array.isArray(roads) || roads.length === 0) return;
       let flowError = null;
       try {
+        // Quasar returns one traffic-aware matrix cell for each sampled road.
+        // Match by the stable OSM road key: a two-point representative sample
+        // is not a long enough polyline for the generic seven-point matcher.
+        if (
+          layerState._russiaTrafficAvailable &&
+          typeof source.getRussiaTrafficFlow === 'function'
+        ) {
+          try {
+            const quasarMatches = await source.getRussiaTrafficFlow(roads, {
+              signal,
+            });
+            if (
+              generation !== layerState._loadGeneration ||
+              !layerState._enabled ||
+              signal?.aborted
+            )
+              return;
+            const byRoad = new Map(
+              quasarMatches.map((item) => [
+                item.roadKey,
+                { level: item.level, closure: item.closure === true },
+              ]),
+            );
+            let matched = 0;
+            for (const road of roads) {
+              if (road.directFlow || road.simulatedOnly) continue;
+              road.flow = byRoad.get(road.key) || null;
+              if (road.flow) matched++;
+            }
+            if (matched > 0 || !layerState._tomtomFlowAvailable) {
+              layerState._flowProvider = 'Quasar';
+              layerState._flowError = null;
+              layerState._flowRevision++;
+              return;
+            }
+          } catch (quasarError) {
+            if (quasarError?.name === 'AbortError') return;
+            if (!layerState._tomtomFlowAvailable) throw quasarError;
+            console.warn(
+              '[Data:Traffic] Quasar matrix unavailable; falling back to TomTom:',
+              quasarError?.message || quasarError,
+            );
+          }
+        }
+        if (!layerState._tomtomFlowAvailable) return;
         // Cached paths reach here without a live controller; the fetch paths
         // reuse theirs so one cancel covers both roads and flow.
         if (!layerState._activeFetchAbort)
@@ -181,6 +236,7 @@ export function createFlow({ state: layerState, services, parts, source }) {
         for (const road of roads)
           if (!road.directFlow && !road.simulatedOnly)
             road.flow = memo.get(road.key) || null;
+        layerState._flowProvider = 'TomTom';
       } catch (e) {
         if (e?.name === 'AbortError') return;
         // Same guard the success path gets: a superseded request rejecting late
@@ -218,7 +274,7 @@ export function createFlow({ state: layerState, services, parts, source }) {
     layerState._warmFlowGeneration = generation;
     const signal = layerState._activeFetchAbort?.signal;
     layerState._warmFlow = ensureFlowStatus(signal).then(async () => {
-      if (!layerState._liveMode || generation !== layerState._loadGeneration)
+      if (!layerState._tomtomFlowAvailable || generation !== layerState._loadGeneration)
         return [];
       if (typeof source.fetchFlowDetail !== 'function')
         return fetchFlowForBounds(clamped, { signal });
@@ -672,5 +728,28 @@ export function createFlow({ state: layerState, services, parts, source }) {
     setRussiaTrafficVisible,
     syncRussiaTrafficVisibility,
     destroyRussiaTrafficOverlay,
+    async refreshRussiaTrafficFlow() {
+      if (
+        !layerState._enabled ||
+        !layerState._russiaTrafficAvailable ||
+        !Array.isArray(layerState._flowRoads) ||
+        !layerState._flowRoads.length ||
+        !layerState._lastBounds ||
+        layerState._flowPending > 0
+      )
+        return false;
+      const generation = layerState._loadGeneration;
+      const signal = new AbortController().signal;
+      await applyFlowToRoads(
+        layerState._flowRoads,
+        layerState._lastBounds,
+        generation,
+        signal,
+      );
+      if (generation !== layerState._loadGeneration || !layerState._enabled)
+        return false;
+      parts.model.recolorDotsInPlace('Quasar traffic refresh');
+      return true;
+    },
   };
 }
