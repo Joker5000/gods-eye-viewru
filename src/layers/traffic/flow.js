@@ -58,9 +58,9 @@ export function createFlow({ state: layerState, services, parts, source }) {
     if (code === 'USAGE_LIMIT_REACHED')
       return msg('Monthly traffic allowance used');
     if (code === 'RATE_LIMITED') return msg('Traffic rate limit reached');
-    if (code === 'upstream_unavailable')
+    if (code === 'QUASAR_UPSTREAM_UNAVAILABLE')
       return msg('Quasar traffic service unavailable');
-    if (code === 'no_key') return msg('Quasar API key unavailable');
+    if (code === 'QUASAR_NO_KEY') return msg('Quasar API key unavailable');
     if (status === 503 && code && code !== 'no_key')
       return msg('Traffic service unavailable');
     if (status === 503) return msg('TomTom key unavailable');
