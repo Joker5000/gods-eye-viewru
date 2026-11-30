@@ -1,8 +1,8 @@
 import { LOCALES } from './shippedLocales.js';
 export { LOCALES };
 
-// Which locale the page runs in: ?lang= → stored choice → browser languages →
-// Russian. Only shipped locales are ever selected.
+// Which locale the page runs in: ?lang= → stored choice → Russian.
+// Only shipped locales are ever selected.
 
 /** Durable preference key. Matches the repo convention gev:<name>:v1. */
 export const LOCALE_STORAGE_KEY = 'gev:locale:v1';
@@ -112,10 +112,8 @@ export function resolveLocale({
   if (fromQuery) return fromQuery;
   const stored = readStoredLocale(storage);
   if (stored) return stored;
-  for (const candidate of Array.isArray(languages) ? languages : []) {
-    const normalized = normalizeLocale(candidate);
-    if (normalized) return normalized;
-  }
+  // This fork deliberately starts new visitors in Russian, regardless of
+  // the browser language. An explicit URL or saved user choice still wins.
   return DEFAULT_LOCALE;
 }
 
