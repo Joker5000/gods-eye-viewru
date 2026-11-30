@@ -259,6 +259,7 @@ export function createState({ source }) {
 
   /** Optional Quasar congestion overlay for Russia; no individual vehicles. */
   layerState._russiaTrafficStatusPromise = null;
+  layerState._russiaTrafficGeneration = 0;
   layerState._russiaTrafficAvailable = false;
   layerState._russiaTrafficStatusUnavailable = false;
   layerState._russiaTrafficLayer = null;
