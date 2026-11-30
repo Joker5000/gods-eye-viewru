@@ -1,6 +1,10 @@
 import { createApplicationTraffic } from '../app/layers/traffic.js';
 import { createSourceSlot } from '../sources/sourceSlot.js';
 import { createTrafficSource } from '../layers/traffic/source.js';
+import {
+  quasarFlowSegments,
+  sampleQuasarTrafficSegments,
+} from './quasarTrafficFlow.js';
 
 const sourceSlot = createSourceSlot(
   createTrafficSource(),
@@ -11,6 +15,26 @@ const sourceSlot = createSourceSlot(
     resetFlowTileCache: () => {},
     // Russia's aggregate congestion raster is a separate optional provider.
     // Its API key stays in the local server; the browser only asks for status.
+    getRussiaTrafficFlow: async (roads, { signal } = {}) => {
+      const sampled = sampleQuasarTrafficSegments(roads);
+      if (!sampled.length) return [];
+      const response = await fetch('/api/quasar-traffic/flow', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          segments: sampled.map(({ start, end }) => ({ start, end })),
+        }),
+        signal,
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const error = new Error(body?.error || `Quasar flow HTTP ${response.status}`);
+        error.status = response.status;
+        error.code = body?.error || null;
+        throw error;
+      }
+      return quasarFlowSegments(sampled, body);
+    },
     getRussiaTrafficStatus: async ({ signal } = {}) => {
       const response = await fetch('/api/quasar-traffic/status', { signal });
       const body = await response.json().catch(() => ({}));
