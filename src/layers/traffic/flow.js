@@ -667,12 +667,12 @@ export function createFlow({ state: layerState, services, parts, source }) {
         layerState._russiaTrafficAvailable = status?.hasKey === true;
         layerState._russiaTrafficStatusUnavailable = false;
         if (!layerState._russiaTrafficAvailable) return status;
+        registerDynamicCredit(viewer, QUASAR_TRAFFIC_CREDIT);
         const globe = findGlobe(viewer);
         if (!layerState._russiaTrafficLayer) {
           layerState._russiaTrafficLayer = createRussiaTrafficOverlay(globe);
         }
         if (layerState._russiaTrafficLayer) {
-          registerDynamicCredit(viewer, QUASAR_TRAFFIC_CREDIT);
           setRussiaTrafficOverlayVisible(
             layerState._russiaTrafficLayer,
             layerState._enabled && layerState._showRussiaTraffic,
