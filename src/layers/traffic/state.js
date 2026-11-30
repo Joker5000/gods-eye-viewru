@@ -257,6 +257,13 @@ export function createState({ source }) {
   layerState._flowStatusPromise = null;
   layerState._flowStatusSignal = null;
 
+  /** Optional Quasar congestion overlay for Russia; no individual vehicles. */
+  layerState._russiaTrafficStatusPromise = null;
+  layerState._russiaTrafficAvailable = false;
+  layerState._russiaTrafficStatusUnavailable = false;
+  layerState._russiaTrafficLayer = null;
+  layerState._showRussiaTraffic = true;
+
   /** @type {ReturnType<typeof setInterval>|null} Enable-time retry until the first load commits. */
 
   layerState._enableKickTimer = null;
