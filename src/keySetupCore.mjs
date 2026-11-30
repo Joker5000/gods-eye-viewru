@@ -132,6 +132,14 @@ export const KEY_SETUP_KEYS = Object.freeze([
     tier: 'free',
   }),
   Object.freeze({
+    id: 'quasar-traffic',
+    title: 'QUASAR',
+    unlocks: msg('Live Russian road congestion map; updates every five minutes'),
+    getUrl: 'https://api.1traffic.ru/v2/',
+    envVars: Object.freeze(['QUASAR_API_KEY']),
+    tier: 'paid',
+  }),
+  Object.freeze({
     id: 'cesium-ion',
     title: 'CESIUM ION', // i18n-ignore: provider product name
     unlocks: msg('Bing imagery map stacks + world terrain'),
