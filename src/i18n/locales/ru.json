@@ -4950,5 +4950,11 @@
   "Near {item}": "Рядом с {item}",
   "Live Russian road congestion map; updates every five minutes": "Карта дорожных заторов в России в реальном времени; обновление каждые пять минут",
   "RU traffic": "Пробки РФ",
-  "Russian congestion overlay, updated every five minutes": "Слой дорожной загруженности России; обновляется каждые пять минут"
+  "Russian congestion overlay, updated every five minutes": "Слой дорожной загруженности России; обновляется каждые пять минут",
+  "Quasar traffic service unavailable": "Сервис дорожной загруженности Quasar недоступен",
+  "Quasar API key unavailable": "Ключ API Quasar недоступен",
+  "Syncing flow · Roads: {source} · Flow: Quasar": "Синхронизация потока · Дороги: {source} · Источник пробок: Quasar",
+  "LIVE · Roads: {source} · Flow: Quasar · {percent}% cov": "ОНЛАЙН · Дороги: {source} · Пробки Quasar · охват {percent}%",
+  "SIMULATED · Roads: {source} · Flow: Quasar (no samples)": "СИМУЛЯЦИЯ · Дороги: {source} · Quasar (нет данных для участков)",
+  "SIMULATED — add a TomTom or Quasar API key for live": "СИМУЛЯЦИЯ — добавьте ключ TomTom или Quasar для режима онлайн"
 }
