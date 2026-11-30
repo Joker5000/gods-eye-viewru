@@ -156,6 +156,8 @@ export function createLifecycle({ state: layerState, parts, source }) {
       layerState._enableKickTimer = null;
       clearInterval(layerState._quasarFlowRefreshTimer);
       layerState._quasarFlowRefreshTimer = null;
+      layerState._quasarFlowRefreshAbort?.abort();
+      layerState._quasarFlowRefreshAbort = null;
       clearTimeout(layerState._retryTimer);
       layerState._retryTimer = null;
       layerState._retryDelayMs = 1500;
