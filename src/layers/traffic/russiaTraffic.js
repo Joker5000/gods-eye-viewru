@@ -1,5 +1,3 @@
-import { RUSSIA_TRAFFIC_CREDIT } from '../../data/dataCredits.js';
-
 export const RUSSIA_TRAFFIC_TILE_URL =
   '/api/quasar-traffic/jams/{z}/{x}/{y}.png';
 
@@ -42,5 +40,3 @@ export function removeRussiaTrafficOverlay(layer) {
   layer.remove?.();
   return true;
 }
-
-export { RUSSIA_TRAFFIC_CREDIT };
