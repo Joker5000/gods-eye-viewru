@@ -75,6 +75,13 @@ export function sampleQuasarTrafficSegments(
   for (const road of roads) {
     const segment = representativeSegment(road);
     if (!segment) continue;
+    // Quasar's live-jam coverage is focused on Russia and nearby territories.
+    // Keep requests inside the documented regional footprint instead of
+    // spending matrix quota on unrelated countries.
+    const centerLat = (segment.start.lat + segment.end.lat) / 2;
+    const centerLon = (segment.start.lon + segment.end.lon) / 2;
+    if (centerLat < 41 || centerLat > 82 || centerLon < 19 || centerLon > 180)
+      continue;
     const roadKey =
       typeof road.key === 'string' && road.key
         ? road.key
@@ -158,22 +165,16 @@ export function quasarTrafficLevels(liveMatrix, baselineMatrix, count) {
  */
 export function quasarFlowSegments(sampled, matrices) {
   if (!Array.isArray(sampled) || sampled.length === 0) return [];
-  const levels = sampled.map((_, index) =>
-    quasarTrafficLevel(matrices?.live?.[index], matrices?.baseline?.[index]),
-  );
   return sampled.flatMap((segment, index) => {
-    const level = levels[index];
+    const level = quasarTrafficLevel(
+      matrices?.live?.[index],
+      matrices?.baseline?.[index],
+    );
     if (!Number.isFinite(level)) return [];
     return [{
       roadKey: segment.roadKey,
-      coords: [
-        [segment.start.lon, segment.start.lat],
-        [segment.end.lon, segment.end.lat],
-      ],
-      trafficLevel: level,
+      level,
       closure: false,
-      coverage: 'one_side',
-      roadType: 'Major road',
     }];
   });
 }
