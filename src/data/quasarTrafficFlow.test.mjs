@@ -158,3 +158,14 @@ test('Quasar sampling excludes roads outside its Russian regional coverage windo
   const sampled = sampleQuasarTrafficSegments(roads);
   assert.deepEqual(sampled.map(({ roadKey }) => roadKey), ['moscow', 'vladivostok']);
 });
+
+
+test('reverse one-way roads are sampled in their legal travel direction', () => {
+  const [sampled] = sampleQuasarTrafficSegments([{
+    key: 'reverse-oneway',
+    oneway: -1,
+    coords: [[37.61, 55.75], [37.62, 55.76]],
+  }]);
+  assert.deepEqual(sampled.start, { lat: 55.76, lon: 37.62 });
+  assert.deepEqual(sampled.end, { lat: 55.75, lon: 37.61 });
+});
