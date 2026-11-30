@@ -42,6 +42,8 @@ function request(url, { method = 'GET', origin = 'http://localhost:4173' } = {})
 function response() {
   return {
     headers: {},
+    statusCode: undefined,
+    setHeader(name, value) { this.headers[name] = value; },
     writeHead(status, headers = {}) {
       this.status = status;
       this.headers = headers;
@@ -145,7 +147,7 @@ test('Quasar proxy refuses cross-site browser tile requests before upstream fetc
     request('/jams/8/154/80.png', { origin: 'https://attacker.example' }),
     res,
   );
-  assert.equal(res.status, 403);
+  assert.equal(res.statusCode, 403);
   assert.equal(calls, 0);
 });
 
