@@ -742,17 +742,28 @@ export function createFlow({ state: layerState, services, parts, source }) {
       )
         return false;
       const generation = layerState._loadGeneration;
-      const signal = new AbortController().signal;
-      await applyFlowToRoads(
-        layerState._flowRoads,
-        layerState._lastBounds,
-        generation,
-        signal,
-      );
-      if (generation !== layerState._loadGeneration || !layerState._enabled)
-        return false;
-      parts.model.recolorDotsInPlace('Quasar traffic refresh');
-      return true;
+      layerState._quasarFlowRefreshAbort?.abort();
+      const controller = new AbortController();
+      layerState._quasarFlowRefreshAbort = controller;
+      try {
+        await applyFlowToRoads(
+          layerState._flowRoads,
+          layerState._lastBounds,
+          generation,
+          controller.signal,
+        );
+        if (
+          generation !== layerState._loadGeneration ||
+          !layerState._enabled ||
+          controller.signal.aborted
+        )
+          return false;
+        parts.model.recolorDotsInPlace('Quasar traffic refresh');
+        return true;
+      } finally {
+        if (layerState._quasarFlowRefreshAbort === controller)
+          layerState._quasarFlowRefreshAbort = null;
+      }
     },
   };
 }
