@@ -89,7 +89,9 @@ export function sampleQuasarTrafficSegments(
     const roadKey =
       typeof road.key === 'string' && road.key
         ? road.key
-        : \`\${segment.start.lon.toFixed(5)},\${segment.start.lat.toFixed(5)}:\${segment.end.lon.toFixed(5)},\${segment.end.lat.toFixed(5)}\`;
+        : [directed.start.lon, directed.start.lat, directed.end.lon, directed.end.lat]
+            .map((value) => value.toFixed(5))
+            .join(',');
     if (seen.has(roadKey)) continue;
     seen.add(roadKey);
     candidates.push({ roadKey, ...directed });
