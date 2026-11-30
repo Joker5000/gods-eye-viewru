@@ -97,7 +97,10 @@ export function createFlow({ state: layerState, services, parts, source }) {
           layerState._tomtomFlowAvailable = Boolean(status?.hasKey);
           layerState._liveMode =
             layerState._tomtomFlowAvailable || layerState._russiaTrafficAvailable;
-          layerState._flowStatusUnavailable = false;
+          layerState._flowStatusUnavailable =
+            !layerState._tomtomFlowAvailable &&
+            !layerState._russiaTrafficAvailable &&
+            layerState._russiaTrafficStatusUnavailable;
           layerState._flowStatusKnown = true;
           if (layerState._tomtomFlowAvailable) {
             console.log('[Data:Traffic] TomTom key present — live flow mode');
