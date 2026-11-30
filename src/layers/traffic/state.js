@@ -97,7 +97,7 @@ export function createState({ source }) {
 
   layerState._lastViewCenter = null;
 
-  /** @type {boolean} Live TomTom flow mode — true iff /api/tomtom/status reports a key */
+  /** @type {boolean} Live traffic flow mode — TomTom or Quasar has a configured key */
 
   layerState._liveMode = false;
   layerState._tomtomFlowAvailable = false;
