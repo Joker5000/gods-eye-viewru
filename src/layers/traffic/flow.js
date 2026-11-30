@@ -5,6 +5,7 @@ import {
   canvasOf,
   findCamera,
   findFrame,
+  findGlobe,
   findQuery,
 } from '../../render/rendererOf.js';
 import { roadHeightStations, viewerRoadSurface } from './surface.js';
@@ -16,9 +17,18 @@ import {
 } from './policy.js';
 import { msg } from '../../i18n/index.js';
 import { nextTask } from '../../sources/vectorTiles.js';
+import {
+  createRussiaTrafficOverlay,
+  removeRussiaTrafficOverlay,
+  setRussiaTrafficOverlayVisible,
+} from './russiaTraffic.js';
 
 export function createFlow({ state: layerState, services, parts, source }) {
-  const { registerDynamicCredit, TOMTOM_CREDIT } = services.credits;
+  const {
+    registerDynamicCredit,
+    TOMTOM_CREDIT,
+    QUASAR_TRAFFIC_CREDIT,
+  } = services.credits;
   const { fetchFlowForBounds } = source;
 
   // ─── Live Flow (TomTom) ────────────────────────────────────
@@ -577,11 +587,78 @@ export function createFlow({ state: layerState, services, parts, source }) {
     return current() && ready.length > 0;
   }
 
+  /**
+   * Discover the optional Quasar key and attach its aggregate Russia
+   * congestion tiles. The tile layer is independent of TomTom's vector flow:
+   * it can show Russia's live jam map even when the road-dot simulation is
+   * active, but it never represents individual tracked cars.
+   */
+  function initializeRussiaTrafficOverlay(viewer) {
+    if (layerState._russiaTrafficStatusPromise)
+      return layerState._russiaTrafficStatusPromise;
+    if (typeof source.getRussiaTrafficStatus !== 'function')
+      return Promise.resolve({ hasKey: false });
+    const signal = AbortSignal.timeout(6000);
+    layerState._russiaTrafficStatusPromise = source
+      .getRussiaTrafficStatus({ signal })
+      .then((status) => {
+        layerState._russiaTrafficAvailable = status?.hasKey === true;
+        layerState._russiaTrafficStatusUnavailable = false;
+        if (!layerState._russiaTrafficAvailable) return status;
+        const globe = findGlobe(viewer);
+        if (!layerState._russiaTrafficLayer) {
+          layerState._russiaTrafficLayer = createRussiaTrafficOverlay(globe);
+        }
+        if (layerState._russiaTrafficLayer) {
+          registerDynamicCredit(viewer, QUASAR_TRAFFIC_CREDIT);
+          setRussiaTrafficOverlayVisible(
+            layerState._russiaTrafficLayer,
+            layerState._enabled && layerState._showRussiaTraffic,
+          );
+        }
+        parts.controls._notifyRowControls();
+        findFrame(viewer)?.requestRender?.('russia-traffic');
+        return status;
+      })
+      .catch((error) => {
+        if (error?.name === 'AbortError') return { hasKey: false };
+        layerState._russiaTrafficStatusUnavailable = true;
+        console.warn(
+          '[Data:Traffic] Quasar Russia traffic status unavailable:',
+          error?.message || error,
+        );
+        parts.controls._notifyRowControls();
+        return { hasKey: false };
+      });
+    return layerState._russiaTrafficStatusPromise;
+  }
+
+  function setRussiaTrafficVisible(visible) {
+    layerState._showRussiaTraffic = Boolean(visible);
+    const changed = setRussiaTrafficOverlayVisible(
+      layerState._russiaTrafficLayer,
+      layerState._enabled && layerState._showRussiaTraffic,
+    );
+    if (changed)
+      findFrame(layerState._viewer)?.requestRender?.('russia-traffic');
+    return changed;
+  }
+
+  function destroyRussiaTrafficOverlay() {
+    const removed = removeRussiaTrafficOverlay(layerState._russiaTrafficLayer);
+    layerState._russiaTrafficLayer = null;
+    layerState._russiaTrafficStatusPromise = null;
+    return removed;
+  }
+
   return {
     deriveTrafficFlowError,
     ensureFlowStatus,
     applyFlowToRoads,
     warmFlow,
     applyFlowThenRender,
+    initializeRussiaTrafficOverlay,
+    setRussiaTrafficVisible,
+    destroyRussiaTrafficOverlay,
   };
 }
