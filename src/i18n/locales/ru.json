@@ -4947,5 +4947,8 @@
   "{n} more in range, farther out": "Ещё {n} в радиусе, дальше",
   "Show {layer} rows": "Показать строки слоя {layer}",
   "Hide {layer} rows": "Скрыть строки слоя {layer}",
-  "Near {item}": "Рядом с {item}"
+  "Near {item}": "Рядом с {item}",
+  "Live Russian road congestion map; updates every five minutes": "Карта дорожных заторов в России в реальном времени; обновление каждые пять минут",
+  "RU traffic": "Пробки РФ",
+  "Russian congestion overlay, updated every five minutes": "Слой дорожной загруженности России; обновляется каждые пять минут"
 }
