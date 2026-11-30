@@ -115,7 +115,10 @@ export function createLifecycle({ state: layerState, parts, source }) {
       clearInterval(layerState._quasarFlowRefreshTimer);
       layerState._quasarFlowRefreshTimer = setInterval(() => {
         if (layerState._enabled && layerState._russiaTrafficAvailable)
-          void parts.flow.refreshRussiaTrafficFlow();
+          void parts.flow.refreshRussiaTrafficFlow().catch((error) => {
+            if (error?.name !== 'AbortError')
+              console.warn('[Data:Traffic] Quasar refresh failed:', error);
+          });
       }, QUASAR_FLOW_REFRESH_MS);
 
       // Boot-order guard (field-test round 1: layer sat empty until the user
