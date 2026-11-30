@@ -84,6 +84,9 @@ export function quasarTrafficProxy({
   const cache = new Map();
   const inflight = new Map();
   const maxEntries = 192;
+  const flowCache = new Map();
+  const flowInflight = new Map();
+  const flowMaxEntries = 48;
   let cacheBytes = 0;
   const timeoutMs = 12_000;
   let requestQueue = Promise.resolve();
@@ -289,8 +292,30 @@ export function quasarTrafficProxy({
           sendJson(res, 400, { error: 'invalid_segments' });
           return;
         }
+        const flowKey = JSON.stringify(segments);
+        const cachedFlow = flowCache.get(flowKey);
+        if (cachedFlow && Date.now() - cachedFlow.at < QUASAR_TRAFFIC_TILE_TTL_MS) {
+          flowCache.delete(flowKey);
+          flowCache.set(flowKey, cachedFlow);
+          sendJson(res, 200, cachedFlow.value);
+          return;
+        }
+        if (!flowInflight.has(flowKey)) {
+          flowInflight.set(
+            flowKey,
+            fetchFlow(segments)
+              .then((value) => {
+                flowCache.delete(flowKey);
+                flowCache.set(flowKey, { at: Date.now(), value });
+                while (flowCache.size > flowMaxEntries)
+                  flowCache.delete(flowCache.keys().next().value);
+                return value;
+              })
+              .finally(() => flowInflight.delete(flowKey)),
+          );
+        }
         try {
-          const result = await fetchFlow(segments);
+          const result = await flowInflight.get(flowKey);
           sendJson(res, 200, result);
         } catch (error) {
           console.warn(
