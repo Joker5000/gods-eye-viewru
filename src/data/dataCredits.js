@@ -653,6 +653,15 @@ export const TOMTOM_CREDIT = {
     '<a href="https://www.tomtom.com" target="_blank" rel="noopener">TomTom</a>',
 };
 
+/** Conditional credit for the Russia congestion overlay (registered on use). */
+export const QUASAR_TRAFFIC_CREDIT = {
+  key: 'quasar-traffic',
+  html:
+    'Russia traffic congestion tiles: ' +
+    '<a href="https://1traffic.ru/" target="_blank" rel="noopener">Quasar (1Traffic)</a> ' +
+    '(updated every 5 minutes)',
+};
+
 /** Registered when the News layer shows a Liveuamap report (only with
  * LIVEUAMAP_API_KEY set and no news server). */
 export const LIVEUAMAP_CREDIT = {
