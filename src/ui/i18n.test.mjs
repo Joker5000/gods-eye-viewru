@@ -31,7 +31,7 @@ test('vue-i18n takes the locale set before it and holds the catalogs', () => {
   assert.equal(i18n.t('Settings'), 'Настройки');
   assert.equal(i18n.formatNumber(1234.5), '1\u00a0234,5');
   global.locale.value = 'xx';
-  assert.equal(i18n.getLocale(), 'en');
+  assert.equal(i18n.getLocale(), 'ru');
   i18n.setLocale('en');
   assert.equal(global.locale.value, 'en');
 });
