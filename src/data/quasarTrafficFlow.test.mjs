@@ -9,7 +9,7 @@ import {
 
 test('samples one representative segment per road and ignores malformed geometry', () => {
   const sampled = sampleQuasarTrafficSegments([
-    { key: 'road-a', coords: [[37, 55], [37.001, 55], [37.002, 55]] },
+    { key: 'road-a', coords: [[37, 55], [37.0005, 55], [37.002, 55]] },
     { key: 'bad', coords: [[37, 55], [NaN, 55]] },
     { key: 'short', coords: [[37, 55], [37.00001, 55]] },
   ]);
