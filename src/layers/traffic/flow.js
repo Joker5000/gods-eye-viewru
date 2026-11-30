@@ -158,7 +158,7 @@ export function createFlow({ state: layerState, services, parts, source }) {
     }
     if (clearedMatch) layerState._flowRevision++;
     try {
-      if (!layerState._flowStatusPromise) return; // status check not started — sim mode
+      if (!layerState._flowStatusPromise) ensureFlowStatus(signal);
       await layerState._flowStatusPromise;
       if (!layerState._liveMode || !layerState._enabled) return;
       if (generation !== layerState._loadGeneration || signal?.aborted) return;
