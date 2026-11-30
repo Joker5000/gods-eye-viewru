@@ -237,6 +237,20 @@ test('Quasar matrix proxy validates bounded road samples and returns live plus b
   assert.ok(calls.every(({ url }) => url.includes('key=quasar-secret')));
   assert.ok(calls.every(({ options }) => JSON.parse(options.body).sources[0].lat === 55.75));
   assert.doesNotMatch(res.body, /quasar-secret/);
+
+  const cached = response();
+  await handler(request('/flow', {
+    method: 'POST',
+    body: {
+      segments: [{
+        start: { lat: 55.75, lon: 37.61 },
+        end: { lat: 55.751, lon: 37.612 },
+      }],
+    },
+  }), cached);
+  assert.equal(cached.status, 200);
+  assert.deepEqual(JSON.parse(cached.body), payload);
+  assert.equal(calls.length, 2, 'identical matrix samples use the five-minute cache');
 });
 
 test('Quasar matrix proxy rejects malformed, out-of-range and oversized road samples', async () => {
