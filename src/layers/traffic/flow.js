@@ -616,7 +616,7 @@ export function createFlow({ state: layerState, services, parts, source }) {
             layerState._enabled && layerState._showRussiaTraffic,
           );
         }
-        parts.controls._notifyRowControls();
+        layerState._flowRevision++;
         findFrame(viewer)?.requestRender?.('russia-traffic');
         return status;
       })
@@ -627,7 +627,8 @@ export function createFlow({ state: layerState, services, parts, source }) {
           '[Data:Traffic] Quasar Russia traffic status unavailable:',
           error?.message || error,
         );
-        parts.controls._notifyRowControls();
+        layerState._flowRevision++;
+        findFrame(viewer)?.requestRender?.('russia-traffic');
         return { hasKey: false };
       });
     return layerState._russiaTrafficStatusPromise;
