@@ -112,7 +112,7 @@ test('matrix sample count is validated', () => {
 });
 
 
-test('Quasar matrix snapshots become directed flow polylines for road matching', () => {
+test('Quasar matrix snapshots become direct road-key flow matches', () => {
   const sampled = [{
     roadKey: 'road-1',
     start: { lat: 55, lon: 37 },
