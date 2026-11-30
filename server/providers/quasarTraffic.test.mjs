@@ -1,16 +1,20 @@
 import { afterEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  QUASAR_FLOW_MAX_SEGMENTS,
   QUASAR_TRAFFIC_MAX_TILE_BYTES,
   QUASAR_TRAFFIC_TILE_TTL_MS,
   quasarTrafficProxy,
 } from './quasarTraffic.js';
 
 const ENV = process.env.QUASAR_API_KEY;
+const RPS = process.env.QUASAR_REQUESTS_PER_SECOND;
 
 afterEach(() => {
   if (ENV === undefined) delete process.env.QUASAR_API_KEY;
   else process.env.QUASAR_API_KEY = ENV;
+  if (RPS === undefined) delete process.env.QUASAR_REQUESTS_PER_SECOND;
+  else process.env.QUASAR_REQUESTS_PER_SECOND = RPS;
 });
 
 function middleware(proxy) {
@@ -26,8 +30,8 @@ function middleware(proxy) {
   return handler;
 }
 
-function request(url, { method = 'GET', origin = 'http://localhost:4173' } = {}) {
-  return {
+function request(url, { method = 'GET', origin = 'http://localhost:4173', body = null } = {}) {
+  const req = {
     method,
     url,
     headers: {
@@ -37,6 +41,12 @@ function request(url, { method = 'GET', origin = 'http://localhost:4173' } = {})
     },
     socket: { encrypted: false },
   };
+  if (body !== null) {
+    req[Symbol.asyncIterator] = async function* () {
+      yield Buffer.from(JSON.stringify(body));
+    };
+  }
+  return req;
 }
 
 function response() {
@@ -172,4 +182,103 @@ test('Quasar proxy rejects non-PNG and oversized upstream tiles', async () => {
     assert.equal(res.status, 502);
     assert.deepEqual(JSON.parse(res.body), { error: 'upstream_unavailable' });
   }
+});
+
+
+test('Quasar matrix proxy validates bounded road samples and returns live plus baseline diagonals', async () => {
+  process.env.QUASAR_API_KEY = 'quasar-secret';
+  process.env.QUASAR_REQUESTS_PER_SECOND = '50';
+  const calls = [];
+  const handler = middleware(
+    quasarTrafficProxy({
+      fetchImpl: async (url, options) => {
+        calls.push({ url: String(url), options });
+        assert.equal(options.method, 'POST');
+        assert.equal(options.redirect, 'manual');
+        assert.ok(options.signal instanceof AbortSignal);
+        const traffic = new URL(String(url)).searchParams.get('traffic');
+        const body = JSON.parse(options.body);
+        assert.equal(body.sources.length, 1);
+        assert.equal(body.targets.length, 1);
+        return new Response(
+          JSON.stringify({
+            sources_to_targets: [[{
+              distance: 1.25,
+              time: traffic === '1' ? 100 : 50,
+              from_index: 0,
+              to_index: 0,
+            }]],
+          }),
+          { headers: { 'Content-Type': 'application/json' } },
+        );
+      },
+    }),
+  );
+  const res = response();
+  await handler(request('/flow', {
+    method: 'POST',
+    body: {
+      segments: [{
+        start: { lat: 55.75, lon: 37.61 },
+        end: { lat: 55.751, lon: 37.612 },
+      }],
+    },
+  }), res);
+  assert.equal(res.status, 200);
+  const payload = JSON.parse(res.body);
+  assert.deepEqual(payload.live, [{
+    distance: 1.25, time: 100, from_index: 0, to_index: 0,
+  }]);
+  assert.deepEqual(payload.baseline, [{
+    distance: 1.25, time: 50, from_index: 0, to_index: 0,
+  }]);
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls.map(({ url }) => new URL(url).searchParams.get('traffic')).sort(), ['0', '1']);
+  assert.ok(calls.every(({ url }) => url.includes('key=quasar-secret')));
+  assert.ok(calls.every(({ options }) => JSON.parse(options.body).sources[0].lat === 55.75));
+  assert.doesNotMatch(res.body, /quasar-secret/);
+});
+
+test('Quasar matrix proxy rejects malformed, out-of-range and oversized road samples', async () => {
+  process.env.QUASAR_API_KEY = 'quasar-secret';
+  const handler = middleware(quasarTrafficProxy({ fetchImpl: async () => {
+    throw new Error('must not call upstream');
+  } }));
+  const cases = [
+    { segments: [] },
+    { segments: [{ start: { lat: 91, lon: 0 }, end: { lat: 0, lon: 0 } }] },
+    { segments: [{ start: { lat: 0, lon: 0 }, end: { lat: 0, lon: Infinity } }] },
+    { segments: Array.from({ length: QUASAR_FLOW_MAX_SEGMENTS + 1 }, () => ({
+      start: { lat: 55, lon: 37 }, end: { lat: 55.001, lon: 37.001 },
+    })) },
+  ];
+  for (const body of cases) {
+    const res = response();
+    await handler(request('/flow', { method: 'POST', body }), res);
+    assert.equal(res.status, 400);
+    assert.deepEqual(JSON.parse(res.body), { error: 'invalid_segments' });
+  }
+});
+
+test('Quasar matrix proxy enforces same-site requests and key presence', async () => {
+  let calls = 0;
+  const handler = middleware(quasarTrafficProxy({ fetchImpl: async () => {
+    calls++;
+    throw new Error('must not call upstream');
+  } }));
+  process.env.QUASAR_API_KEY = 'quasar-secret';
+  const body = { segments: [{
+    start: { lat: 55, lon: 37 }, end: { lat: 55.001, lon: 37.001 },
+  }] };
+  let res = response();
+  await handler(request('/flow', { method: 'POST', origin: 'https://attacker.example', body }), res);
+  assert.equal(res.statusCode, 403);
+  assert.equal(calls, 0);
+
+  delete process.env.QUASAR_API_KEY;
+  res = response();
+  await handler(request('/flow', { method: 'POST', body }), res);
+  assert.equal(res.status, 503);
+  assert.deepEqual(JSON.parse(res.body), { error: 'no_key' });
+  assert.equal(calls, 0);
 });
