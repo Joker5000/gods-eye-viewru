@@ -1,5 +1,5 @@
 import { readResponseBytesCapped } from './common/http.js';
-import { readCappedResponseText } from './common/http.js';
+import { readResponseTextCapped } from './common/http.js';
 import { admitSameSite } from './common/same-site.js';
 
 export const QUASAR_TRAFFIC_TILE_TTL_MS = 5 * 60_000;
@@ -208,11 +208,11 @@ export function quasarTrafficProxy({
         await response.body?.cancel?.().catch(() => {});
         throw new Error('unexpected_content_type');
       }
-      const { tooLarge, text } = await readCappedResponseText(
+      const text = await readResponseTextCapped(
         response,
         QUASAR_FLOW_MAX_RESPONSE_BYTES,
+        signal,
       );
-      if (tooLarge) throw new Error('response_too_large');
       let payload;
       try {
         payload = JSON.parse(text);
