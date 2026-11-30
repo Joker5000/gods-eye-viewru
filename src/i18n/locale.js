@@ -106,7 +106,6 @@ export function writeStoredLocale(locale, storage) {
 export function resolveLocale({
   location = globalThis.location,
   storage,
-  languages = globalThis.navigator?.languages,
 } = {}) {
   const fromQuery = queryLocale(location);
   if (fromQuery) return fromQuery;
