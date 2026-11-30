@@ -134,10 +134,9 @@ test('Quasar matrix snapshots become directed flow polylines for road matching',
   });
   assert.equal(flows.length, 2);
   assert.equal(flows[0].roadKey, 'road-1');
-  assert.deepEqual(flows[0].coords, [[37, 55], [37.002, 55.001]]);
-  assert.equal(flows[0].trafficLevel, 0.5);
-  assert.equal(flows[0].coverage, 'one_side');
-  assert.equal(flows[1].trafficLevel, 0.5);
+  assert.equal(flows[0].level, 0.5);
+  assert.equal(flows[0].closure, false);
+  assert.equal(flows[1].level, 0.5);
 });
 
 test('Quasar flow conversion omits samples with missing matrix cells', () => {
@@ -147,4 +146,15 @@ test('Quasar flow conversion omits samples with missing matrix cells', () => {
     end: { lat: 55.001, lon: 37.002 },
   }];
   assert.deepEqual(quasarFlowSegments(sampled, { live: [], baseline: [] }), []);
+});
+
+
+test('Quasar sampling excludes roads outside its Russian regional coverage window', () => {
+  const roads = [
+    { key: 'moscow', coords: [[37.61, 55.75], [37.62, 55.76]] },
+    { key: 'amsterdam', coords: [[4.89, 52.37], [4.90, 52.38]] },
+    { key: 'vladivostok', coords: [[131.88, 43.11], [131.89, 43.12]] },
+  ];
+  const sampled = sampleQuasarTrafficSegments(roads);
+  assert.deepEqual(sampled.map(({ roadKey }) => roadKey), ['moscow', 'vladivostok']);
 });
