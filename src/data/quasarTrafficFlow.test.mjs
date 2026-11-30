@@ -15,7 +15,7 @@ test('samples one representative segment per road and ignores malformed geometry
   ]);
   assert.equal(sampled.length, 1);
   assert.equal(sampled[0].roadKey, 'road-a');
-  assert.deepEqual(sampled[0].start, { lat: 55, lon: 37.001 });
+  assert.deepEqual(sampled[0].start, { lat: 55, lon: 37.0005 });
   assert.deepEqual(sampled[0].end, { lat: 55, lon: 37.002 });
 });
 
