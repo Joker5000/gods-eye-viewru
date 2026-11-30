@@ -608,6 +608,8 @@
   "src/layers/bikeshare/index.js",
   "src/layers/bikeshare/selection.js",
   "src/data/traffic.js",
+  "src/data/trafficFlowStyle.js",
+  "src/data/traffic.test.mjs",
   "src/data/bikeshare.js",
   "src/layers/traffic/source.test.mjs",
   "src/layers/bikeshare/source.test.mjs",
