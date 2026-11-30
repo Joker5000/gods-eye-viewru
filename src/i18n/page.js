@@ -82,7 +82,7 @@ export async function startPageLocale(
     await Promise.race([setLocale(resolveLocale(inputs)), timeout]);
   } catch (error) {
     console.error('[i18n] the page language failed to load', error);
-    // English replaces the load: a catalog arriving later is dropped.
+    // Russian replaces the load: a catalog arriving later is dropped.
     await setLocale(DEFAULT_LOCALE);
   } finally {
     clearTimeout(timer);
