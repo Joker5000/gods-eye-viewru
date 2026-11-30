@@ -185,7 +185,9 @@ test('Quasar proxy rejects non-PNG and oversized upstream tiles', async () => {
 });
 
 
-test('Quasar matrix proxy validates bounded road samples and returns live plus baseline diagonals', async () => {
+test(
+  'Quasar matrix proxy validates bounded road samples and returns live plus baseline diagonals',
+  async () => {
   process.env.QUASAR_API_KEY = 'quasar-secret';
   process.env.QUASAR_REQUESTS_PER_SECOND = '50';
   const calls = [];
@@ -233,7 +235,10 @@ test('Quasar matrix proxy validates bounded road samples and returns live plus b
     distance: 1.25, time: 50, from_index: 0, to_index: 0,
   }]);
   assert.equal(calls.length, 2);
-  assert.deepEqual(calls.map(({ url }) => new URL(url).searchParams.get('traffic')).sort(), ['0', '1']);
+  assert.deepEqual(
+    calls.map(({ url }) => new URL(url).searchParams.get('traffic')).sort(),
+    ['0', '1'],
+  );
   assert.ok(calls.every(({ url }) => url.includes('key=quasar-secret')));
   assert.ok(calls.every(({ options }) => JSON.parse(options.body).sources[0].lat === 55.75));
   assert.doesNotMatch(res.body, /quasar-secret/);
@@ -285,7 +290,10 @@ test('Quasar matrix proxy enforces same-site requests and key presence', async (
     start: { lat: 55, lon: 37 }, end: { lat: 55.001, lon: 37.001 },
   }] };
   let res = response();
-  await handler(request('/flow', { method: 'POST', origin: 'https://attacker.example', body }), res);
+  await handler(
+    request('/flow', { method: 'POST', origin: 'https://attacker.example', body }),
+    res,
+  );
   assert.equal(res.statusCode, 403);
   assert.equal(calls, 0);
 
