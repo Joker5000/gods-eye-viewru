@@ -187,7 +187,8 @@ export function quasarTrafficProxy({
 
   async function fetchMatrix(segments, traffic) {
     const key = String(process.env.QUASAR_API_KEY || '').trim();
-    const url = `https://api.1traffic.ru/v2/matrix?key=${encodeURIComponent(key)}&traffic=${traffic ? '1' : '0'}`;
+    const url =
+      `https://api.1traffic.ru/v2/matrix?key=${encodeURIComponent(key)}&traffic=${traffic ? '1' : '0'}`;
     return runUpstream(async () => {
       const signal = AbortSignal.timeout(timeoutMs);
       const response = await fetchImpl(url, {
