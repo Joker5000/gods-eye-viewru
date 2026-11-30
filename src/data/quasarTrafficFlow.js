@@ -161,7 +161,7 @@ export function quasarTrafficLevels(liveMatrix, baselineMatrix, count) {
  *
  * @param {Array<{roadKey:string,start:{lat:number,lon:number},end:{lat:number,lon:number}}>} sampled
  * @param {{live:Array,baseline:Array}} matrices
- * @returns {Array<{roadKey:string,coords:number[][],trafficLevel:number,closure:boolean,coverage:string}>}
+ * @returns {Array<{roadKey:string,level:number,closure:boolean}>}
  */
 export function quasarFlowSegments(sampled, matrices) {
   if (!Array.isArray(sampled) || sampled.length === 0) return [];
