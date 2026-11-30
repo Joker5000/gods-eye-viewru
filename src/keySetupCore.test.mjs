@@ -408,3 +408,18 @@ test('the air-quality key sits among the free optional keys, after NASA FIRMS', 
   assert.equal(ids[0], 'google-maps');
   assert.ok(ids.indexOf('openaq') > ids.indexOf('firms'));
 });
+
+
+test('Quasar is an optional server-side key for Russian live traffic tiles', () => {
+  const entry = KEY_SETUP_KEYS.find((key) => key.id === 'quasar-traffic');
+  assert.ok(entry);
+  assert.deepEqual(entry.envVars, ['QUASAR_API_KEY']);
+  assert.equal(entry.clientExposed, undefined);
+  assert.equal(entry.tier, 'paid');
+  assert.equal(entry.getUrl, 'https://api.1traffic.ru/v2/');
+  assert.deepEqual(
+    validateKeySetupUpdates({ QUASAR_API_KEY: 'quasar-key-fixture' }),
+    { ok: true, updates: { QUASAR_API_KEY: 'quasar-key-fixture' } },
+  );
+  assert.equal(validateKeySetupUpdates({ QUASAR_API_KEY: null }).ok, true);
+});
