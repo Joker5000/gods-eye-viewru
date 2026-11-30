@@ -30,7 +30,12 @@ const sourceSlot = createSourceSlot(
       if (!response.ok) {
         const error = new Error(body?.error || `Quasar flow HTTP ${response.status}`);
         error.status = response.status;
-        error.code = body?.error || null;
+        error.code =
+          body?.error === 'upstream_unavailable'
+            ? 'QUASAR_UPSTREAM_UNAVAILABLE'
+            : body?.error === 'no_key'
+              ? 'QUASAR_NO_KEY'
+              : body?.error || null;
         throw error;
       }
       return quasarFlowSegments(sampled, body);
