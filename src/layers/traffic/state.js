@@ -100,6 +100,8 @@ export function createState({ source }) {
   /** @type {boolean} Live TomTom flow mode — true iff /api/tomtom/status reports a key */
 
   layerState._liveMode = false;
+  layerState._tomtomFlowAvailable = false;
+  layerState._flowProvider = null;
 
   /**
    * Short user-facing reason live flow is currently unavailable, or null while
@@ -262,6 +264,7 @@ export function createState({ source }) {
   layerState._russiaTrafficGeneration = 0;
   layerState._russiaTrafficAvailable = false;
   layerState._russiaTrafficStatusUnavailable = false;
+  layerState._quasarFlowRefreshTimer = null;
   layerState._russiaTrafficLayer = null;
   layerState._showRussiaTraffic = true;
 
