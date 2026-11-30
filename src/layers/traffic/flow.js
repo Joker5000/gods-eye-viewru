@@ -72,10 +72,9 @@ export function createFlow({ state: layerState, services, parts, source }) {
   }
 
   /**
-   * Check `/api/tomtom/status` once per session and cache the result.
-   * Live mode iff the server holds a TomTom key; the TomTom attribution credit
-   * registers the first time live mode activates. Keyless or unreachable →
-   * simulation mode, exactly today's behavior.
+   * Check TomTom and Quasar availability once per session and cache the result.
+   * Either provider can activate live flow; each registers its own attribution.
+   * If neither feed is available, the existing simulated traffic remains.
    *
    * @returns {Promise<void>} Resolves when `_liveMode` is settled.
    */
@@ -130,8 +129,8 @@ export function createFlow({ state: layerState, services, parts, source }) {
   }
 
   /**
-   * Live mode only: fetch TomTom flow for the clamped bounds, match it onto the
-   * parsed roads, and attach `road.flow` (`{level, closure}` or null).
+   * Fetch Quasar matrix samples or TomTom flow, then attach provider-derived
+   * `road.flow` (`{level, closure}` or null) to the parsed roads.
    *
    * Reuses the load-generation guard: stale flow responses are discarded, and
    * the shared AbortController lets `cancelActiveFetch()` (next load / disable)
@@ -650,10 +649,9 @@ export function createFlow({ state: layerState, services, parts, source }) {
   }
 
   /**
-   * Discover the optional Quasar key and attach its aggregate Russia
-   * congestion tiles. The tile layer is independent of TomTom's vector flow:
-   * it can show Russia's live jam map even when the road-dot simulation is
-   * active, but it never represents individual tracked cars.
+   * Discover the optional Quasar key, attach its aggregate congestion tiles,
+   * and make its matrix feed available to the animated road dots. Neither feed
+   * contains individual tracked-car positions.
    */
   function initializeRussiaTrafficOverlay(viewer) {
     if (layerState._russiaTrafficStatusPromise)
