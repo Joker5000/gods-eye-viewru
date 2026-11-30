@@ -123,7 +123,8 @@ let switching = false;
  * @returns {Promise<'unchanged'|'switched'|'superseded'>}
  */
 export async function switchLocale(locale, options) {
-  const next = normalizeLocale(locale) || DEFAULT_LOCALE;
+  const next = normalizeLocale(locale);
+  if (!next) return 'unchanged';
   const active = next === getLocale();
   // Choosing the active language again while another one loads cancels that.
   if (active && !switching) return 'unchanged';
