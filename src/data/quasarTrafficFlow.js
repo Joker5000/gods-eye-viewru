@@ -75,11 +75,15 @@ export function sampleQuasarTrafficSegments(
   for (const road of roads) {
     const segment = representativeSegment(road);
     if (!segment) continue;
+    const directed =
+      road.oneway === -1
+        ? { start: segment.end, end: segment.start }
+        : segment;
     // Quasar's live-jam coverage is focused on Russia and nearby territories.
     // Keep requests inside the documented regional footprint instead of
     // spending matrix quota on unrelated countries.
-    const centerLat = (segment.start.lat + segment.end.lat) / 2;
-    const centerLon = (segment.start.lon + segment.end.lon) / 2;
+    const centerLat = (directed.start.lat + directed.end.lat) / 2;
+    const centerLon = (directed.start.lon + directed.end.lon) / 2;
     if (centerLat < 41 || centerLat > 82 || centerLon < 19 || centerLon > 180)
       continue;
     const roadKey =
@@ -88,7 +92,7 @@ export function sampleQuasarTrafficSegments(
         : \`\${segment.start.lon.toFixed(5)},\${segment.start.lat.toFixed(5)}:\${segment.end.lon.toFixed(5)},\${segment.end.lat.toFixed(5)}\`;
     if (seen.has(roadKey)) continue;
     seen.add(roadKey);
-    candidates.push({ roadKey, ...segment });
+    candidates.push({ roadKey, ...directed });
   }
   if (candidates.length <= count) return candidates;
 
