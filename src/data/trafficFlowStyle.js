@@ -3,7 +3,7 @@
  * speed/density. Cesium-free so thresholds are unit-testable; the traffic
  * layer maps buckets to Cesium colors at spawn time.
  *
- * `level` is TomTom's `traffic_level`: current speed / free-flow speed,
+ * `level` is a provider's live-speed/free-flow-speed ratio: current speed / free-flow speed,
  * 0..1 where 1 = free flow. Non-finite input degrades to free-flow/neutral
  * everywhere — a road with unusable data must render like the simulation,
  * never as a phantom traffic jam.
@@ -18,7 +18,7 @@ const SLOW_THRESHOLD = 0.55;
 
 /**
  * Classify a traffic level into a congestion bucket.
- * @param {number} level - traffic_level 0..1 (1 = free flow).
+ * @param {number} level - speed ratio 0..1 (1 = free flow).
  * @returns {'free'|'slow'|'jam'} Bucket name; non-finite input → 'free'.
  */
 export function flowBucket(level) {
@@ -31,7 +31,7 @@ export function flowBucket(level) {
 /**
  * Dot speed multiplier for a traffic level. Jammed roads crawl but never
  * freeze (0.15 floor keeps the layer visibly alive); free flow is unchanged.
- * @param {number} level - traffic_level 0..1.
+ * @param {number} level - speed ratio 0..1.
  * @returns {number} Multiplier within [0.15, 1]; non-finite input → 1.
  */
 export function flowSpeedScale(level) {
@@ -48,7 +48,7 @@ export function flowSpeedScale(level) {
  * 4.0 — so gridlock gets visibly denser while ordinary jams barely change. The
  * two curves are identical for level ≥ 0.4.
  *
- * @param {number} level - traffic_level 0..1.
+ * @param {number} level - speed ratio 0..1.
  * @param {Object}  [opts]
  * @param {boolean} [opts.jamBoost=false] - Deepen the curve below the 2.5 cap.
  * @returns {number} Multiplier within [1, 2.5] (or [1, 4] boosted); non-finite input → 1.
