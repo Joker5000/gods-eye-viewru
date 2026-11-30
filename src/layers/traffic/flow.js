@@ -633,8 +633,7 @@ export function createFlow({ state: layerState, services, parts, source }) {
     return layerState._russiaTrafficStatusPromise;
   }
 
-  function setRussiaTrafficVisible(visible) {
-    layerState._showRussiaTraffic = Boolean(visible);
+  function syncRussiaTrafficVisibility() {
     const changed = setRussiaTrafficOverlayVisible(
       layerState._russiaTrafficLayer,
       layerState._enabled && layerState._showRussiaTraffic,
@@ -642,6 +641,11 @@ export function createFlow({ state: layerState, services, parts, source }) {
     if (changed)
       findFrame(layerState._viewer)?.requestRender?.('russia-traffic');
     return changed;
+  }
+
+  function setRussiaTrafficVisible(visible) {
+    layerState._showRussiaTraffic = Boolean(visible);
+    return syncRussiaTrafficVisibility();
   }
 
   function destroyRussiaTrafficOverlay() {
@@ -659,6 +663,7 @@ export function createFlow({ state: layerState, services, parts, source }) {
     applyFlowThenRender,
     initializeRussiaTrafficOverlay,
     setRussiaTrafficVisible,
+    syncRussiaTrafficVisibility,
     destroyRussiaTrafficOverlay,
   };
 }
