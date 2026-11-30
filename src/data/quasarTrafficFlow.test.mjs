@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   MAX_QUASAR_FLOW_SEGMENTS,
+  quasarFlowSegments,
   quasarTrafficLevel,
   quasarTrafficLevels,
   sampleQuasarTrafficSegments,
@@ -108,4 +109,42 @@ test('matrix levels use matching diagonal cells and preserve missing samples', (
 
 test('matrix sample count is validated', () => {
   assert.throws(() => quasarTrafficLevels({}, {}, 26), RangeError);
+});
+
+
+test('Quasar matrix snapshots become directed flow polylines for road matching', () => {
+  const sampled = [{
+    roadKey: 'road-1',
+    start: { lat: 55, lon: 37 },
+    end: { lat: 55.001, lon: 37.002 },
+  }, {
+    roadKey: 'road-2',
+    start: { lat: 56, lon: 38 },
+    end: { lat: 56.001, lon: 38.002 },
+  }];
+  const flows = quasarFlowSegments(sampled, {
+    live: [
+      { distance: 1, time: 120 },
+      { distance: 2, time: 80 },
+    ],
+    baseline: [
+      { distance: 1, time: 60 },
+      { distance: 2, time: 40 },
+    ],
+  });
+  assert.equal(flows.length, 2);
+  assert.equal(flows[0].roadKey, 'road-1');
+  assert.deepEqual(flows[0].coords, [[37, 55], [37.002, 55.001]]);
+  assert.equal(flows[0].trafficLevel, 0.5);
+  assert.equal(flows[0].coverage, 'one_side');
+  assert.equal(flows[1].trafficLevel, 0.5);
+});
+
+test('Quasar flow conversion omits samples with missing matrix cells', () => {
+  const sampled = [{
+    roadKey: 'road-1',
+    start: { lat: 55, lon: 37 },
+    end: { lat: 55.001, lon: 37.002 },
+  }];
+  assert.deepEqual(quasarFlowSegments(sampled, { live: [], baseline: [] }), []);
 });
