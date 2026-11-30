@@ -133,7 +133,7 @@ export const KEY_SETUP_KEYS = Object.freeze([
   }),
   Object.freeze({
     id: 'quasar-traffic',
-    title: 'QUASAR',
+    title: 'QUASAR', // i18n-ignore: provider product name
     unlocks: msg('Live Russian road congestion map; updates every five minutes'),
     getUrl: 'https://api.1traffic.ru/v2/',
     envVars: Object.freeze(['QUASAR_API_KEY']),
