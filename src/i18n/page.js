@@ -48,21 +48,20 @@ export {
   translateKnown,
 } from './index.js';
 
-/** How long the page waits for its language's catalog before English. */
+/** How long the page waits for its language's catalog before Russian. */
 export const START_LOCALE_TIMEOUT_MS = 4000;
 
 /**
- * Start the page in its language: `?lang=`, then the stored choice, then the
- * browser's languages, then English. Await it before any view renders, so
+ * Start the page in its language: `?lang=`, then the stored choice, then
+ * Russian. Await it before any view renders, so
  * every lookup and `<html lang>`/`<html dir>` agree from the first frame: it
  * loads that language's catalog, then applies it and translates the page's
  * static `data-i18n` markup (a loading screen). A catalog that fails to load,
- * or has not loaded within `timeoutMs`, leaves the page in English. Markup
+ * or has not loaded within `timeoutMs`, leaves the page in Russian. Markup
  * waiting under `<html data-locale-pending>` (hidden by the page's
  * stylesheet) shows once the language applies.
  * @param {Document} [doc]
- * @param {Parameters<typeof resolveLocale>[0]} [inputs] Location, storage
- *   and languages, for tests.
+ * @param {Parameters<typeof resolveLocale>[0]} [inputs] Location and storage for tests.
  * @param {{timeoutMs?: number}} [options]
  * @returns {Promise<string>} The active locale.
  */
@@ -82,7 +81,7 @@ export async function startPageLocale(
     await Promise.race([setLocale(resolveLocale(inputs)), timeout]);
   } catch (error) {
     console.error('[i18n] the page language failed to load', error);
-    // English replaces the load: a catalog arriving later is dropped.
+    // Russian replaces the load: a catalog arriving later is dropped.
     await setLocale(DEFAULT_LOCALE);
   } finally {
     clearTimeout(timer);
@@ -124,7 +123,8 @@ let switching = false;
  * @returns {Promise<'unchanged'|'switched'|'superseded'>}
  */
 export async function switchLocale(locale, options) {
-  const next = normalizeLocale(locale) || DEFAULT_LOCALE;
+  const next = normalizeLocale(locale);
+  if (!next) return 'unchanged';
   const active = next === getLocale();
   // Choosing the active language again while another one loads cancels that.
   if (active && !switching) return 'unchanged';

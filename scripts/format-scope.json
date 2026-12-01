@@ -574,6 +574,10 @@
   "src/data/militaryInstallations.js",
   "src/layers/installations/source.test.mjs",
   "src/layers/traffic/flow.js",
+  "server/providers/quasarTraffic.test.mjs",
+  "server/providers/quasarTraffic.js",
+  "src/layers/traffic/russiaTraffic.js",
+  "src/layers/traffic/russiaTraffic.test.mjs",
   "src/layers/traffic/lifecycle.js",
   "src/layers/traffic/viewport.js",
   "src/layers/traffic/controls.js",
@@ -604,6 +608,8 @@
   "src/layers/bikeshare/index.js",
   "src/layers/bikeshare/selection.js",
   "src/data/traffic.js",
+  "src/data/trafficFlowStyle.js",
+  "src/data/traffic.test.mjs",
   "src/data/bikeshare.js",
   "src/layers/traffic/source.test.mjs",
   "src/layers/bikeshare/source.test.mjs",
@@ -1809,5 +1815,7 @@
   "src/ui/radioSource.test.mjs",
   "src/ui/contextRadioSheet.test.mjs",
   "src/ui/nearbyMissions.test.mjs",
-  "src/ui/missionsByTime.test.mjs"
+  "src/ui/missionsByTime.test.mjs",
+  "src/data/quasarTrafficFlow.js",
+  "src/data/quasarTrafficFlow.test.mjs"
 ]

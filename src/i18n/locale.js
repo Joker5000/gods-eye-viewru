@@ -1,14 +1,14 @@
 import { LOCALES } from './shippedLocales.js';
 export { LOCALES };
 
-// Which locale the page runs in: ?lang= → stored choice → browser languages →
-// English. Only shipped locales are ever selected.
+// Which locale the page runs in: ?lang= → stored choice → Russian.
+// Only shipped locales are ever selected.
 
 /** Durable preference key. Matches the repo convention gev:<name>:v1. */
 export const LOCALE_STORAGE_KEY = 'gev:locale:v1';
 
-/** Source language and fallback. */
-export const DEFAULT_LOCALE = 'en';
+/** Default and fallback locale for this Russian-first fork. */
+export const DEFAULT_LOCALE = 'ru';
 
 /** Each locale named in its own language, for the selector. */
 export const LOCALE_NAMES = Object.freeze({
@@ -106,16 +106,13 @@ export function writeStoredLocale(locale, storage) {
 export function resolveLocale({
   location = globalThis.location,
   storage,
-  languages = globalThis.navigator?.languages,
 } = {}) {
   const fromQuery = queryLocale(location);
   if (fromQuery) return fromQuery;
   const stored = readStoredLocale(storage);
   if (stored) return stored;
-  for (const candidate of Array.isArray(languages) ? languages : []) {
-    const normalized = normalizeLocale(candidate);
-    if (normalized) return normalized;
-  }
+  // This fork deliberately starts new visitors in Russian, regardless of
+  // the browser language. An explicit URL or saved user choice still wins.
   return DEFAULT_LOCALE;
 }
 

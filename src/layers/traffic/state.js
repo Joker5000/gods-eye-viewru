@@ -97,9 +97,11 @@ export function createState({ source }) {
 
   layerState._lastViewCenter = null;
 
-  /** @type {boolean} Live TomTom flow mode — true iff /api/tomtom/status reports a key */
+  /** @type {boolean} Live traffic flow mode — TomTom or Quasar has a configured key */
 
   layerState._liveMode = false;
+  layerState._tomtomFlowAvailable = false;
+  layerState._flowProvider = null;
 
   /**
    * Short user-facing reason live flow is currently unavailable, or null while
@@ -256,6 +258,16 @@ export function createState({ source }) {
 
   layerState._flowStatusPromise = null;
   layerState._flowStatusSignal = null;
+
+  /** Optional Quasar congestion overlay for Russia; no individual vehicles. */
+  layerState._russiaTrafficStatusPromise = null;
+  layerState._russiaTrafficGeneration = 0;
+  layerState._russiaTrafficAvailable = false;
+  layerState._russiaTrafficStatusUnavailable = false;
+  layerState._quasarFlowRefreshTimer = null;
+  layerState._quasarFlowRefreshAbort = null;
+  layerState._russiaTrafficLayer = null;
+  layerState._showRussiaTraffic = true;
 
   /** @type {ReturnType<typeof setInterval>|null} Enable-time retry until the first load commits. */
 

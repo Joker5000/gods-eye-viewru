@@ -239,6 +239,7 @@ export function createModel({ state: layerState, services, parts }) {
     coveragePct = 0,
     statusUnavailable = false,
     roadSource = 'OpenStreetMap',
+    flowProvider = 'TomTom',
   } = {}) {
     // `mode` is the CONFIGURED source (live key present vs keyless), not this
     // instant's health — health rides on `error`. The qa-traffic harness pins
@@ -263,6 +264,24 @@ export function createModel({ state: layerState, services, parts }) {
         loadingLabel: t('STALE · Roads: {source} · Flow: cached TomTom tiles', {
           source: roadSource,
         }),
+      };
+    }
+    if (liveMode && flowProvider === 'Quasar') {
+      return {
+        mode,
+        error: null,
+        loadingLabel: fetching
+          ? t('Syncing flow · Roads: {source} · Flow: Quasar', {
+              source: roadSource,
+            })
+          : coveragePct > 0
+            ? t('LIVE · Roads: {source} · Flow: Quasar · {percent}% cov', {
+                source: roadSource,
+                percent: coveragePct,
+              })
+            : t('SIMULATED · Roads: {source} · Flow: Quasar (no samples)', {
+                source: roadSource,
+              }),
       };
     }
     // TomTom and Hybrid name their geometry; OpenStreetMap keeps its match copy.
@@ -331,7 +350,7 @@ export function createModel({ state: layerState, services, parts }) {
       error: null,
       loadingLabel: statusUnavailable
         ? t('SIMULATED — traffic service unreachable')
-        : t('SIMULATED — add TomTom key for live'),
+        : t('SIMULATED — add a TomTom or Quasar API key for live'),
     };
   }
 

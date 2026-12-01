@@ -4,6 +4,7 @@ import {
   DATA_CREDITS,
   LIVEUAMAP_CREDIT,
   NYC_DOT_DISCLAIMER,
+  QUASAR_TRAFFIC_CREDIT,
   transitFeedCredit,
 } from './dataCredits.js';
 import { getTransitFeed } from './transitFeeds.js';
@@ -266,6 +267,10 @@ test('data credits go through the renderer to the attribution list', async () =>
   assert.equal(registerDynamicCredit(viewer, TOMTOM_CREDIT), true);
   assert.equal(shown.length, 4, 'a dynamic credit is added once');
   assert.match(shown[3].html, /Traffic flow data © <a [^>]*>TomTom<\/a>/);
+  assert.equal(registerDynamicCredit(viewer, QUASAR_TRAFFIC_CREDIT), true);
+  assert.equal(shown.length, 5, 'Quasar is credited only when its layer activates');
+  assert.match(shown[4].html, /Russia traffic congestion tiles/);
+  assert.match(shown[4].html, /href="https:\/\/1traffic\.ru\//);
   assert.equal(registerDynamicCredit({}, { key: 'none', html: 'x' }), false);
 });
 

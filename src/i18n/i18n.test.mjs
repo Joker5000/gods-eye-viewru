@@ -68,8 +68,8 @@ test('normalizeLocale folds regional variants and rejects unshipped tags', () =>
   assert.equal(normalizeLocale(undefined), null);
 });
 
-test('resolveLocale: ?lang= wins, then the stored choice, then browser languages, then English', () => {
-  const storage = memoryStorage({ [LOCALE_STORAGE_KEY]: 'ru' });
+test('resolveLocale: ?lang= wins, then the stored choice, then Russian regardless of browser language', () => {
+  const storage = memoryStorage({ [LOCALE_STORAGE_KEY]: 'de' });
   assert.equal(
     resolveLocale({
       location: { search: '?lang=en' },
@@ -80,7 +80,7 @@ test('resolveLocale: ?lang= wins, then the stored choice, then browser languages
   );
   assert.equal(
     resolveLocale({ location: { search: '' }, storage, languages: ['en'] }),
-    'ru',
+    'de',
   );
   assert.equal(
     resolveLocale({
@@ -96,7 +96,7 @@ test('resolveLocale: ?lang= wins, then the stored choice, then browser languages
       storage: memoryStorage(),
       languages: ['de-DE', 'ru-RU'],
     }),
-    'de',
+    'ru',
   );
   assert.equal(
     resolveLocale({
@@ -104,7 +104,7 @@ test('resolveLocale: ?lang= wins, then the stored choice, then browser languages
       storage: memoryStorage(),
       languages: ['ko'],
     }),
-    'en',
+    'ru',
   );
 });
 

@@ -46,6 +46,24 @@ test('hosted account limits and service failures name their own reason', () => {
   assert.equal(failure(429, 'RATE_LIMITED'), 'Traffic rate limit reached');
   assert.equal(failure(429, 'budget'), 'TomTom daily budget reached');
   assert.equal(failure(503, 'no_key'), 'TomTom key unavailable');
+  assert.equal(
+    deriveTrafficFlowError(
+      Object.assign(new Error('Quasar unavailable'), {
+        status: 502,
+        code: 'QUASAR_UPSTREAM_UNAVAILABLE',
+      }),
+    ),
+    'Quasar traffic service unavailable',
+  );
+  assert.equal(
+    deriveTrafficFlowError(
+      Object.assign(new Error('Quasar key missing'), {
+        status: 503,
+        code: 'QUASAR_NO_KEY',
+      }),
+    ),
+    'Quasar API key unavailable',
+  );
   assert.equal(failure(503, null), 'TomTom key unavailable');
   assert.equal(
     failure(503, 'USAGE_UNAVAILABLE'),
@@ -85,8 +103,34 @@ test('keyless traffic names the mode and the remedy, loading or idle', () => {
   assert.equal(idle.error, null);
   assert.equal(loading.error, null);
   // One terse line in both states; the chip's progress text carries "working".
-  assert.equal(idle.loadingLabel, 'SIMULATED — add TomTom key for live');
-  assert.equal(loading.loadingLabel, 'SIMULATED — add TomTom key for live');
+  assert.equal(idle.loadingLabel, 'SIMULATED — add a TomTom or Quasar API key for live');
+  assert.equal(loading.loadingLabel, 'SIMULATED — add a TomTom or Quasar API key for live');
+});
+
+test('Quasar live mode names Quasar as the flow provider', () => {
+  assert.deepEqual(
+    trafficFeedPresentation({
+      liveMode: true,
+      flowProvider: 'Quasar',
+      roadSource: 'OpenStreetMap',
+      coveragePct: 42,
+    }),
+    {
+      mode: 'live',
+      error: null,
+      loadingLabel:
+        'LIVE · Roads: OpenStreetMap · Flow: Quasar · 42% cov',
+    },
+  );
+  assert.equal(
+    trafficFeedPresentation({
+      liveMode: true,
+      flowProvider: 'Quasar',
+      fetching: true,
+      roadSource: 'OpenStreetMap',
+    }).loadingLabel,
+    'Syncing flow · Roads: OpenStreetMap · Flow: Quasar',
+  );
 });
 
 test('no keyless label ever implies a live feed', () => {
@@ -167,7 +211,7 @@ test('the rendered steady-state meta line carries the SIMULATED copy', () => {
       source: 'OpenStreetMap',
       stats: stats(trafficFeedPresentation({ liveMode: false })),
     }),
-    'FALLBACK · OpenStreetMap · SIMULATED — add TomTom key for live',
+    'FALLBACK · OpenStreetMap · SIMULATED — add a TomTom or Quasar API key for live',
   );
   assert.equal(
     mgr._buildMetaText({

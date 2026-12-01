@@ -1,65 +1,78 @@
-# Russian (`ru`)
+# Русский язык (`ru`)
 
-Catalog: `src/i18n/locales/ru.json`. General rules: [TRANSLATORS.md](../TRANSLATORS.md).
+Каталог переводов: `src/i18n/locales/ru.json`. Общие правила локализации описаны в [TRANSLATORS.md](../TRANSLATORS.md).
 
-## Style
+## Стиль перевода
 
-- Address the user with polite imperatives: «Нажмите», «Включите», «Попробуйте снова».
-- Sentence case, not Title Case: "Live Flights" → «Рейсы в реальном времени».
-- Quotes inside Russian text are «ёлочки». Write ё where it belongs: её, ещё, всё.
-- In short labels, a standard abbreviation with a period beats a wrapped line: НЕОПРЕД., СЛЕД.
-- Units: км, м, км/ч, м/с, уз (knots), фт (feet), ч, мин, с; in UPPERCASE text КМ, М, КМ/С, УЗ, ФТ. MW is МВт in any case. `°` and `%` stay. Nautical miles on the bridge radar are «мор. миля», a noun that follows the count: «3 МОР. МИЛИ», «12 МОР. МИЛЬ», «0,75 МОР. МИЛИ».
+- Обращайтесь к пользователю вежливо, используя повелительные формы: «Нажмите», «Включите», «Попробуйте ещё раз».
+- Используйте обычный регистр предложений, а не Title Case: `Live Flights` → «Рейсы в реальном времени».
+- В русском тексте используйте кавычки-ёлочки: «…». Пишите «ё» там, где она нужна: «её», «ещё», «всё».
+- В коротких подписях лучше использовать общепринятое сокращение с точкой, чем допускать перенос строки: «НЕОПРЕД.», «СЛЕД.».
+- Единицы измерения: км, м, км/ч, м/с, уз (узлы), фт (футы), ч, мин, с. В надписях В ВЕРХНЕМ РЕГИСТРЕ используйте КМ, М, КМ/С, УЗ, ФТ. Единицу MW всегда переводите как МВт. Символы `°` и `%` не меняйте. Для морских миль на радаре используйте существительное «мор. миля» с правильным окончанием: «3 МОР. МИЛИ», «12 МОР. МИЛЬ», «0,75 МОР. МИЛИ».
 
-## Plurals
+## Формы множественного числа
 
-A `tn()` entry needs four forms. `Intl.PluralRules('ru')` picks:
+Для каждой записи `tn()` нужны четыре формы. Функция `Intl.PluralRules('ru')` выбирает их по числу:
 
-| Form    | Counts                   | Example    |
-| ------- | ------------------------ | ---------- |
-| `one`   | 1, 21, 31, 101…          | 1 камера   |
-| `few`   | 2–4, 22–24, 32–34…       | 3 камеры   |
-| `many`  | 0, 5–20, 25–30, 111–114… | 5 камер    |
-| `other` | fractions: 1.5, 2.25…    | 1,5 камеры |
+| Форма | Числа | Пример |
+| --- | --- | --- |
+| `one` | 1, 21, 31, 101… | 1 камера |
+| `few` | 2–4, 22–24, 32–34… | 3 камеры |
+| `many` | 0, 5–20, 25–30, 111–114… | 5 камер |
+| `other` | дробные числа: 1.5, 2.25… | 1,5 камеры |
 
-When a word next to a number cannot agree in every form, move the number after a colon instead: «доступно {bikes}», «ответов: {responses}». The same trick keeps place names and tool names out of a preposition's case: «откуда: {origin}», «Активно: {name}».
+Если слово рядом с числом нельзя естественно согласовать во всех формах, перестройте фразу и вынесите число после двоеточия: «доступно: {bikes}», «количество ответов: {responses}». Так же можно избежать неестественного склонения названий мест и инструментов после предлога: «начальная точка: {origin}», «активно: {name}».
 
-## Glossary
+## Глоссарий
 
-| English                                     | Русский                                                            |
-| ------------------------------------------- | ------------------------------------------------------------------ |
-| layer / data layer                          | слой / слой данных                                                 |
-| feed                                        | поток данных (short: поток)                                        |
-| source / data source                        | источник / источник данных                                         |
-| LIVE (status) / live data                   | ОНЛАЙН / в реальном времени                                        |
-| SIMULATED                                   | СИМУЛЯЦИЯ                                                          |
-| stale / degraded / unavailable              | устарел / с перебоями / недоступен                                 |
-| retry                                       | повтор                                                             |
-| key (API key) / POWER UP                    | ключ / ЗАПУСК                                                      |
-| Provider Settings                           | Настройки провайдеров                                              |
-| globe / map / map source                    | глобус / карта / источник карты                                    |
-| aircraft / flight / military flights        | самолёт (short HUD: борт) / рейс / военные рейсы                   |
-| vessel, ship / vessels                      | судно / суда                                                       |
-| satellite                                   | спутник                                                            |
-| launch (rocket) / space mission             | пуск / космическая миссия                                          |
-| contact / tracking                          | контакт / отслеживание                                             |
-| installation, site                          | объект                                                             |
-| camera / CCTV camera                        | камера / камера CCTV                                               |
-| earthquake / active fire                    | землетрясение / активный пожар                                     |
-| scene / shot / scene recipe                 | сцена / кадр / рецепт сцены                                        |
-| briefing / panel / dock                     | брифинг / панель / док                                             |
-| preset / visual preset                      | пресет / визуальный пресет                                         |
-| Scope (circular viewport mask)              | прицел                                                             |
-| heading / altitude / ground speed           | курс / высота / путевая скорость                                   |
-| HDG / BRG / CRS / FOV / DEST / SPD / RANGE  | КУРС / ПЕЛ. / ПУТЬ / ОБЗОР / НАЗН. / СКОР / ДАЛЬН.                 |
-| advisory (NHC/CPHC cyclone)                 | сводка (не «бюллетень»); Advisory center — центр циклона по сводке |
-| Street View (Google)                        | Просмотр улиц (как в русских Google Картах)                        |
-| CONUS (NOAA region code)                    | CONUS, без перевода                                                |
-| WHOT/BHOT, Ironbow (thermal modes, palette) | без перевода                                                       |
-| PREV / NEXT                                 | ПРЕД. / СЛЕД.                                                      |
-| Previous / Next (button text)               | Назад / Далее                                                      |
-| anchor / data pack / bundle (scene)         | якорь / пакет данных / архив                                       |
-| basemap / box (Recent Imagery area)         | подложка / область                                                 |
-| camera move                                 | перелёт                                                            |
-| SIG / NEWS / LOCAL (briefing tabs)          | СИГН. / НОВОСТИ / МЕСТН.                                           |
-| compass points (N, NNE, …)                  | С, ССВ, …                                                          |
-| L / R (relative bearing)                    | Л / П                                                              |
+| Английский термин | Рекомендуемый перевод |
+| --- | --- |
+| layer / data layer | слой / слой данных |
+| feed | поток данных (кратко: поток) |
+| source / data source | источник / источник данных |
+| LIVE (status) / live data | ОНЛАЙН / данные в реальном времени |
+| SIMULATED | СИМУЛЯЦИЯ |
+| stale / degraded / unavailable | устарел / работает с перебоями / недоступен |
+| retry | повторная попытка |
+| key (API key) / POWER UP | ключ / ЗАПУСК |
+| Provider Settings | Настройки провайдеров |
+| globe / map / map source | глобус / карта / источник карты |
+| aircraft / flight / military flights | самолёт (в краткой подписи HUD — борт) / рейс / военные рейсы |
+| vessel, ship / vessels | судно / суда |
+| satellite | спутник |
+| launch (rocket) / space mission | запуск / космическая миссия |
+| contact / tracking | контакт / отслеживание |
+| installation, site | объект |
+| camera / CCTV camera | камера / камера видеонаблюдения (CCTV) |
+| earthquake / active fire | землетрясение / активный пожар |
+| scene / shot / scene recipe | сцена / кадр / шаблон сцены |
+| briefing / panel / dock | сводка / панель / док |
+| preset / visual preset | пресет / визуальный пресет |
+| Scope (circular viewport mask) | прицел |
+| heading / altitude / ground speed | курс / высота / путевая скорость |
+| HDG / BRG / CRS / FOV / DEST / SPD / RANGE | КУРС / ПЕЛ. / ПУТЬ / ОБЗОР / НАЗН. / СКОР. / ДАЛЬН. |
+| advisory (NHC/CPHC cyclone) | сводка (не «бюллетень»); Advisory center — центр циклона по сводке |
+| Street View (Google) | Просмотр улиц (как в русской версии Google Карт) |
+| CONUS (NOAA region code) | CONUS, не переводить |
+| WHOT/BHOT, Ironbow (thermal modes, palette) | не переводить |
+| PREV / NEXT | ПРЕД. / СЛЕД. |
+| Previous / Next (button text) | Назад / Далее |
+| anchor / data pack / bundle (scene) | якорь / пакет данных / архив |
+| basemap / box (Recent Imagery area) | подложка / область |
+| camera move | перелёт камеры |
+| SIG / NEWS / LOCAL (briefing tabs) | СИГН. / НОВОСТИ / МЕСТН. |
+| compass points (N, NNE, …) | С, ССВ, … |
+| L / R (relative bearing) | Л / П |
+| severity | уровень серьёзности |
+| hotspot (news) | горячая точка / событие на карте |
+| claim / claimed | заявление / заявлено |
+| tile (map) | тайл карты |
+| coverage | охват |
+| attribution | указание источника / атрибуция |
+
+## Примечания
+
+- Не переводите названия брендов, провайдеров, продуктов, кодов и единиц, если они перечислены как неизменяемые в общем руководстве.
+- Сохраняйте все имена плейсхолдеров в фигурных скобках без изменений: `{count}`, `{name}`, `{time}` и другие.
+- Не вставляйте английские слова в русскую фразу без необходимости. Если термин общепринят в русскоязычной технической среде (например, «тайл», «пресет» или «HUD»), используйте его последовательно.
+- Для интерфейсных сообщений выбирайте короткую и понятную формулировку; для пояснений и предупреждений — полное предложение, которое точно передаёт смысл оригинала.
