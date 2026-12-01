@@ -1,28 +1,54 @@
-# Russian public camera sources
+# Российские публичные камеры
 
-This document tracks Russian camera directories reviewed for the Russian fork. It is deliberately a source register, not a feed importer: a directory listing is not permission to copy a camera stream, proxy it, or bypass the operator's player.
+Реестр проверенных публичных источников для русского форка. Это не список прямых URL потоков: каталог или страница камеры сами по себе не дают права извлекать, проксировать или переиспользовать поток.
 
-## Priority cities
+## Приоритетные города
 
-| City | Publicly discoverable sources | Current integration status |
-|---|---|---|
-| Belgorod | [Zapravki Online — Belgorod](https://zapravki-online.info/efir/belgorod) lists one regional TV stream, not a city street-camera feed. [Belgorod.Camera](https://belgorod.camera/) states that public access to its RTS camera project is closed. | No direct CCTV feed registered. Do not attempt to access the closed RTS network. |
-| Yekaterinburg | [Zapravki Online — Yekaterinburg](https://zapravki-online.info/efir/ekaterinburg) lists the Shartash lake / UBA camera. [Webcameraonline](https://webcameraonline.ru/russia-1/917-ekaterinburg/) lists five public webcams and links to their source operators. | Candidate sources only; obtain and verify each operator's embed/feed permission and exact player URL before integration. |
-| Moscow | [OpenCCTV — Moscow](https://opencctv.org/cameras/russia/moscow/moscow) lists 12 cameras, including traffic and image feeds. | Use only the per-camera embed code supplied by the individual OpenCCTV camera page, retaining its visible attribution link. No bulk scraping or direct-feed extraction. |
+### Белгород
 
-## Integration rules
+- [Каталог «Заправки Онлайн» — Белгород](https://zapravki-online.info/efir/belgorod): на 1 декабря 2026 года указывает **один региональный телеканал «Белгород 24»**, а не городскую дорожную камеру.
+- [Белгород.Камера / РТС](https://belgorod.camera/): оператор прямо сообщает, что публичный доступ к проекту камер закрыт.
 
-1. Add only feeds whose operator explicitly publishes a public feed and whose terms allow this application's intended use.
-2. For OpenCCTV, use the exact embed code from each camera page. Keep the required visible credit link pointing to that camera's OpenCCTV page. Do not alter the player, hide attribution, scrape the catalogue, or proxy around its controls.
-3. For third-party players, load them only after a clear user action/consent where required. The third-party operator may receive the viewer's IP address and set cookies.
-4. Do not add enforcement/speed-camera inventories as live webcams. Do not add private or closed surveillance networks.
-5. Verify the camera's city coordinates, current availability, refresh interval, feed type, operator, and applicable licence/terms before adding a source record. Never invent coordinates or feed URLs.
-6. Re-check operator terms and feed availability periodically; operators can withdraw feeds.
+Статус: **городские камеры не подключать**. ТВ-эфир можно добавить отдельно как региональный видеоконтент, только после проверки условий встраивания и согласия пользователя на сторонний плеер.
 
-## Reviewed references
+### Екатеринбург
 
-- [OpenCCTV terms](https://www.opencctv.org/terms) permit embedding using the embed code on an individual camera page, free of charge, with the supplied visible credit link retained. The terms prohibit scraping, bulk downloading, and circumventing access controls.
-- [Zapravki Online live-camera directory](https://zapravki-online.info/efir) distinguishes its own open HLS streams from third-party owner players that load only after viewer consent.
-- [Belgorod.Camera](https://belgorod.camera/) currently says public access to its camera project is closed.
+- [«Заправки Онлайн» — Екатеринбург](https://zapravki-online.info/efir/ekaterinburg): опубликована одна камера — озеро Шарташ, станция «UBA».
+- [Carsapa — камеры Екатеринбурга](https://carsapa.ru/camera/ekaterinburg/): перечислены «Плотинка» и площадь 1905 года; сама страница предупреждает о возможных простоях.
 
-No camera stream is claimed to be integrated by this document. The entries above are discovery links pending operator-level verification.
+Статус: **кандидаты для следующего этапа**. Точные официальные embed-коды и разрешение операторов на стороннее встраивание пока не подтверждены. Не копировать скрытые URL из плееров.
+
+### Москва
+
+- [OpenCCTV — камеры Москвы](https://opencctv.org/cameras/russia/moscow/moscow): каталог показывает городские и дорожные камеры.
+- Проверенная индивидуальная страница: [Moscow › North-east](https://opencctv.org/cameras/russia/moscow/moscow/moscow-north-east-308969).
+- Координаты, указанные на странице: **55.7525, 37.5274**.
+- Camera ID: **308969**.
+- Страница содержит официальный iframe-код и обязательную видимую ссылку-атрибуцию OpenCCTV.
+
+Официальный embed-код, который опубликован на странице камеры:
+
+```html
+<iframe src="https://opencctv.org/embed/308969" width="640" height="360" style="border:0;max-width:100%;aspect-ratio:16/9;height:auto;" allow="autoplay; fullscreen" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Moscow › North-east - OpenCCTV"></iframe>
+<p style="margin:4px 0 0;font-size:13px;"><a href="https://opencctv.org/cameras/russia/moscow/moscow/moscow-north-east-308969">Moscow › North-east</a>, live on OpenCCTV</p>
+```
+
+Статус: **один документированный embed-кандидат**. Встраивать только как официальный iframe с сохранением подписи-ссылки. Не подменять его прямым URL изображения и не пропускать через CCTV-прокси. Каталог OpenCCTV может менять количество камер и доступность.
+
+## Правила подключения
+
+1. Использовать только публичные трансляции, опубликованные оператором, и только способом, который разрешён его условиями.
+2. OpenCCTV: брать iframe-код со страницы конкретной камеры без изменений; оставлять видимую ссылку-атрибуцию на той же странице. Условия запрещают скрейпинг, массовую загрузку и обход ограничений.
+3. Сторонние плееры загружать после явного действия пользователя, если этого требует источник; сторонний оператор может получить IP-адрес зрителя и установить cookie.
+4. Не добавлять реестры камер фиксации нарушений ПДД как публичные веб-камеры. Не добавлять закрытые или частные сети видеонаблюдения.
+5. Перед добавлением в глобус проверять координаты, доступность, тип потока, оператора и лицензию. Не выдумывать координаты или URL.
+6. Повторно проверять доступность и условия: источники могут быть отключены владельцем.
+
+## Ссылки и проверка
+
+- [Условия OpenCCTV](https://www.opencctv.org/terms): разрешают встраивание кодом со страницы камеры при сохранении видимой ссылки-атрибуции; запрещают скрейпинг, массовую загрузку и обход контроля доступа.
+- [OpenCCTV: Moscow › North-east](https://opencctv.org/cameras/russia/moscow/moscow/moscow-north-east-308969): страница с Camera ID, координатами и официальным iframe.
+- [«Заправки Онлайн»: Россия](https://zapravki-online.info/efir): каталог различает собственные открытые HLS-трансляции и сторонние плееры.
+- [Белгород.Камера](https://belgorod.camera/): публичный доступ к сети РТС закрыт.
+
+Важно: этот реестр фиксирует источники и разрешённый способ встраивания, но сам по себе не означает, что камеры уже отображаются в глобусе. Слой CCTV в проекте сейчас рассчитан на image/video источники; официальный iframe OpenCCTV нельзя безопасно выдавать за обычный snapshot-источник. Для него нужен отдельный UI-компонент embed с обязательной атрибуцией.
